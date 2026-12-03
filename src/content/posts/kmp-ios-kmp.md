@@ -114,4 +114,19 @@ actual fun platformName(): String = "Android ${android.os.Build.VERSION.SDK_INT}
 // iosMain
 import platform.UIKit.UIDevice
 actual fun platformName(): String = "iOS ${UIDevice.currentDevice.systemVersion}"
-- actual이 하나라도 빠지면 빌드가 실패하기 때문에 덕분에 iOS 구현을 깜빡할 일이 없어요.
+- actual이 하나라도 빠지면 빌드가 실패하기 때문에 덕분에 iOS 구현을 깜빡할 일이 없습니다.
+
+5. iOS 앱까지 이어지는 흐름
+① Kotlin 코드 (shared/commonMain + iosMain)
+        │  Gradle + Kotlin/Native 컴파일
+        ▼
+② JibroShared.framework  (iOS용 꾸러미)
+        │  Xcode 프로젝트에 연결
+        ▼
+③ Swift 코드에서 사용
+        import JibroShared
+        let d = DistanceUtilKt.distanceInMeters(lat1: ..., lon1: ..., lat2: ..., lon2: ...)
+        ▼
+④ SwiftUI 화면에 표시
+
+다음 게시글부터는 이를 바탕으로 기존 안드로이드 프로젝트를 KMP 지원가능하도록 개선하는 과정에 대해 작성해보겠습니다!
