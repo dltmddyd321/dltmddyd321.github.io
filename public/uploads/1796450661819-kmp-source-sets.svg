@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#067647"/>
+    </marker>
+  </defs>
+  <rect width="760" height="330" rx="16" fill="#FFFFFF"/>
+
+  <rect x="230" y="28" width="300" height="96" rx="14" fill="#EFF8FF" stroke="#B2DDFF" stroke-width="1.5"/>
+  <text x="380" y="62" text-anchor="middle" font-size="17" font-weight="700" fill="#175CD3" font-family="Menlo, monospace">commonMain</text>
+  <text x="380" y="88" text-anchor="middle" font-size="13" fill="#1D2939">모든 플랫폼이 같이 쓰는 코드</text>
+  <text x="380" y="108" text-anchor="middle" font-size="12" fill="#B42318">Context · CLLocationManager 같은 플랫폼 API는 쓸 수 없음</text>
+
+  <line x1="200" y1="214" x2="290" y2="128" stroke="#067647" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="560" y1="214" x2="470" y2="128" stroke="#067647" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="228" y="168" text-anchor="end" font-size="12" fill="#067647">commonMain 사용 가능</text>
+  <text x="532" y="168" text-anchor="start" font-size="12" fill="#067647">commonMain 사용 가능</text>
+
+  <rect x="50" y="218" width="300" height="84" rx="14" fill="#ECFDF3" stroke="#ABEFC6" stroke-width="1.5"/>
+  <text x="200" y="252" text-anchor="middle" font-size="16" font-weight="700" fill="#067647" font-family="Menlo, monospace">androidMain</text>
+  <text x="200" y="278" text-anchor="middle" font-size="13" fill="#1D2939">Android 전용 코드 · Android API 사용</text>
+
+  <rect x="410" y="218" width="300" height="84" rx="14" fill="#FEF6EE" stroke="#F9DBAF" stroke-width="1.5"/>
+  <text x="560" y="252" text-anchor="middle" font-size="16" font-weight="700" fill="#B54708" font-family="Menlo, monospace">iosMain</text>
+  <text x="560" y="278" text-anchor="middle" font-size="13" fill="#1D2939">iOS 전용 코드 · iOS API 사용</text>
+</svg>

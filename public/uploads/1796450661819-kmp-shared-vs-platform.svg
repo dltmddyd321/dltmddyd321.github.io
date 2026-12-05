@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#667085"/>
+    </marker>
+  </defs>
+  <rect width="760" height="420" rx="16" fill="#FFFFFF"/>
+
+  <rect x="120" y="28" width="520" height="128" rx="14" fill="#EFF8FF" stroke="#B2DDFF" stroke-width="1.5"/>
+  <text x="380" y="60" text-anchor="middle" font-size="17" font-weight="700" fill="#175CD3">shared 모듈 · Kotlin으로 한 번만 작성</text>
+  <g font-size="13" fill="#1D2939" text-anchor="middle">
+    <rect x="148" y="82" width="104" height="44" rx="10" fill="#FFFFFF" stroke="#B2DDFF"/><text x="200" y="109">데이터 모델</text>
+    <rect x="264" y="82" width="104" height="44" rx="10" fill="#FFFFFF" stroke="#B2DDFF"/><text x="316" y="109">계산 로직</text>
+    <rect x="380" y="82" width="120" height="44" rx="10" fill="#FFFFFF" stroke="#B2DDFF"/><text x="440" y="109">비즈니스 규칙</text>
+    <rect x="512" y="82" width="104" height="44" rx="10" fill="#FFFFFF" stroke="#B2DDFF"/><text x="564" y="109">네트워크 호출</text>
+  </g>
+
+  <line x1="270" y1="158" x2="200" y2="214" stroke="#667085" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="490" y1="158" x2="560" y2="214" stroke="#667085" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="380" y="192" text-anchor="middle" font-size="12" fill="#667085">양쪽 앱이 같은 코드를 가져다 씀</text>
+
+  <rect x="40" y="218" width="320" height="170" rx="14" fill="#ECFDF3" stroke="#ABEFC6" stroke-width="1.5"/>
+  <text x="200" y="250" text-anchor="middle" font-size="16" font-weight="700" fill="#067647">Android 앱 (Kotlin)</text>
+  <g font-size="13" fill="#1D2939">
+    <text x="70" y="288"><tspan font-weight="700">화면</tspan><tspan x="160">Jetpack Compose</tspan></text>
+    <text x="70" y="320"><tspan font-weight="700">위치</tspan><tspan x="160">FusedLocation</tspan></text>
+    <text x="70" y="352"><tspan font-weight="700">알림·위젯</tspan><tspan x="160">Android API</tspan></text>
+  </g>
+
+  <rect x="400" y="218" width="320" height="170" rx="14" fill="#FEF6EE" stroke="#F9DBAF" stroke-width="1.5"/>
+  <text x="560" y="250" text-anchor="middle" font-size="16" font-weight="700" fill="#B54708">iOS 앱 (Swift)</text>
+  <g font-size="13" fill="#1D2939">
+    <text x="430" y="288"><tspan font-weight="700">화면</tspan><tspan x="520">SwiftUI</tspan></text>
+    <text x="430" y="320"><tspan font-weight="700">위치</tspan><tspan x="520">CoreLocation</tspan></text>
+    <text x="430" y="352"><tspan font-weight="700">알림·위젯</tspan><tspan x="520">iOS API</tspan></text>
+  </g>
+</svg>

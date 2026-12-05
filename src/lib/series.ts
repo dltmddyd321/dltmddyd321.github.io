@@ -18,6 +18,11 @@ export const SERIES = {
     description:
       '현대자동차그룹의 차량용 인포테인먼트 플랫폼 Pleos Connect를 소개하고, SDK를 직접 써 보며 구현한 내용을 정리한 시리즈',
   },
+  'kmp-ios': {
+    title: '기존 Android 앱을 KMP로 iOS까지 확장하기',
+    description:
+      '막차 도착 정보 앱 Jibro를 Kotlin Multiplatform으로 확장해 iOS 앱까지 만드는 과정을 기록한 시리즈',
+  },
 } as const satisfies Record<string, { title: string; description: string }>;
 
 export type SeriesKey = keyof typeof SERIES;

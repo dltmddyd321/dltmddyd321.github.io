@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#667085"/>
+    </marker>
+  </defs>
+  <rect width="760" height="250" rx="16" fill="#FFFFFF"/>
+
+  <g text-anchor="middle">
+    <rect x="20" y="70" width="150" height="110" rx="14" fill="#EFF8FF" stroke="#B2DDFF" stroke-width="1.5"/>
+    <text x="95" y="104" font-size="15" font-weight="700" fill="#175CD3">Kotlin 코드</text>
+    <text x="95" y="132" font-size="12" fill="#1D2939" font-family="Menlo, monospace">commonMain</text>
+    <text x="95" y="152" font-size="12" fill="#1D2939" font-family="Menlo, monospace">+ iosMain</text>
+
+    <rect x="214" y="70" width="150" height="110" rx="14" fill="#F9FAFB" stroke="#D0D5DD" stroke-width="1.5"/>
+    <text x="289" y="104" font-size="15" font-weight="700" fill="#1D2939">iOS 프레임워크</text>
+    <text x="289" y="132" font-size="12" fill="#1D2939" font-family="Menlo, monospace">JibroShared</text>
+    <text x="289" y="152" font-size="12" fill="#667085">Kotlin/Native로 컴파일</text>
+
+    <rect x="408" y="70" width="150" height="110" rx="14" fill="#FEF6EE" stroke="#F9DBAF" stroke-width="1.5"/>
+    <text x="483" y="104" font-size="15" font-weight="700" fill="#B54708">Swift 코드</text>
+    <text x="483" y="132" font-size="12" fill="#1D2939" font-family="Menlo, monospace">import</text>
+    <text x="483" y="152" font-size="12" fill="#1D2939" font-family="Menlo, monospace">JibroShared</text>
+
+    <rect x="602" y="70" width="138" height="110" rx="14" fill="#FEF6EE" stroke="#F9DBAF" stroke-width="1.5"/>
+    <text x="671" y="104" font-size="15" font-weight="700" fill="#B54708">SwiftUI 화면</text>
+    <text x="671" y="132" font-size="12" fill="#1D2939">계산 결과를</text>
+    <text x="671" y="152" font-size="12" fill="#1D2939">화면에 표시</text>
+
+    <text x="192" y="58" font-size="12" fill="#667085">Gradle 빌드</text>
+    <text x="386" y="58" font-size="12" fill="#667085">Xcode 연결</text>
+    <text x="580" y="58" font-size="12" fill="#667085">함수 호출</text>
+  </g>
+  <line x1="172" y1="125" x2="210" y2="125" stroke="#667085" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="366" y1="125" x2="404" y2="125" stroke="#667085" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="560" y1="125" x2="598" y2="125" stroke="#667085" stroke-width="1.6" marker-end="url(#arrow)"/>
+</svg>
