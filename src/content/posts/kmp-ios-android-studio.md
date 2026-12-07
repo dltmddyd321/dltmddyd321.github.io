@@ -4,6 +4,7 @@ description: "기존 안드로이드 스튜디오에서 KMP 확장을 위한 준
 pubDate: 2026-12-07T12:02:49Z
 category: insight
 tags: []
+aiPreview: "기존 Android 앱 Jibro에 KMP를 붙이는 첫 단계로, 버전 카탈로그에 kotlin-multiplatform과 android-kmp-library 플러그인을 등록하고 settings.gradle.kts에 shared 모듈을 추가했습니다. shared 모듈은 Android 타깃 하나와 iOS 타깃 두 개(iosArm64, iosSimulatorArm64)로 구성하고 compileSdk를 앱과 같은 값으로 맞췄습니다. 앱은 implementation(project(\":shared\"))로 의존하고, 패키지 이름을 그대로 두어 기존 import를 고치지 않고 코드를 옮겼습니다."
 ---
 
 1편에서는 "로직은 shared에서 공유하고, 화면과 기기 기능은 플랫폼에 맡긴다"는 이론을 봤습니다.
