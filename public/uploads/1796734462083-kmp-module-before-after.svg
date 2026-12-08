@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#667085"/>
+    </marker>
+  </defs>
+  <rect width="760" height="400" rx="16" fill="#FFFFFF"/>
+
+  <text x="140" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#667085">전</text>
+  <text x="510" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#175CD3">후</text>
+
+  <rect x="30" y="60" width="220" height="300" rx="14" fill="#F9FAFB" stroke="#D0D5DD" stroke-width="1.5"/>
+  <text x="140" y="94" text-anchor="middle" font-size="16" font-weight="700" fill="#1D2939" font-family="Menlo, monospace">app</text>
+  <g font-size="13" fill="#475467" text-anchor="middle">
+    <text x="140" y="140">화면 · 위치 · 알림 · 위젯</text>
+    <text x="140" y="170">데이터 읽기 · JSON 파싱</text>
+    <text x="140" y="200">역 모델 · 역 검색</text>
+    <text x="140" y="230">가까운 역 찾기 · 거리 계산</text>
+  </g>
+  <text x="140" y="290" text-anchor="middle" font-size="12" fill="#667085">모든 코드가 Android 전용 모듈 하나에</text>
+
+  <line x1="262" y1="210" x2="300" y2="210" stroke="#667085" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="310" y="60" width="200" height="300" rx="14" fill="#ECFDF3" stroke="#ABEFC6" stroke-width="1.5"/>
+  <text x="410" y="94" text-anchor="middle" font-size="16" font-weight="700" fill="#067647" font-family="Menlo, monospace">app</text>
+  <g font-size="13" fill="#1D2939" text-anchor="middle">
+    <text x="410" y="140">화면 · 위치 · 알림 · 위젯</text>
+    <text x="410" y="170">데이터 읽기 · JSON 파싱</text>
+    <text x="410" y="200">Hilt 모듈</text>
+  </g>
+  <text x="410" y="290" text-anchor="middle" font-size="12" fill="#067647">Android에만 있는 것</text>
+
+  <line x1="512" y1="210" x2="546" y2="210" stroke="#667085" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="529" y="198" text-anchor="middle" font-size="11" fill="#667085">의존</text>
+
+  <rect x="550" y="60" width="180" height="300" rx="14" fill="#EFF8FF" stroke="#B2DDFF" stroke-width="1.5"/>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="700" fill="#175CD3" font-family="Menlo, monospace">shared</text>
+  <text x="640" y="116" text-anchor="middle" font-size="11" fill="#175CD3" font-family="Menlo, monospace">commonMain</text>
+  <g font-size="12" fill="#1D2939" text-anchor="middle" font-family="Menlo, monospace">
+    <text x="640" y="152">SubwayStation</text>
+    <text x="640" y="180">StationRepository</text>
+    <text x="640" y="208">StationSearchUseCase</text>
+    <text x="640" y="236">GetClosestStation</text>
+    <text x="640" y="252">UseCase</text>
+    <text x="640" y="280">DistanceUtil</text>
+  </g>
+  <text x="640" y="330" text-anchor="middle" font-size="12" fill="#175CD3">Android · iOS가 함께 쓰는 순수 로직</text>
+</svg>
