@@ -64,3 +64,111 @@ dependencies {
 - 이제 앱 코드는 shared의 클래스를 같은 패키지 이름 그대로 import해서 씁니다. 
 - 패키지 이름(com.windrr.jibrro.domain...)을 바꾸지 않았기 때문에 기존 앱 코드의 import 문은 하나도 고치지 않아도 되었습니다. 
 - 파일 위치만 옮겨도 컴파일러는 같은 클래스로 봅니다.
+
+2단계 : 무엇을 옮길지 선택하기
+- 무엇을 Shared로 옮길지는 해당 코드가 Android나 JVM에만 있는 것을 쓰는가? 이것이 중점이 됩니다.
+옮긴 것 (shared)	이유
+SubwayStation (역 데이터 모델)	값만 담은 클래스
+StationRepository (역 목록 인터페이스)	"역 목록이 필요하다"는 약속만 있음
+StationSearchUseCase (역 검색)	문자열 비교뿐
+GetClosestStationUseCase (가까운 역)	거리 계산 + 최솟값 찾기뿐
+distanceInMeters (거리 계산)	수학 계산뿐
+
+남긴 것 (app)	이유
+역 목록 저장소 구현	Android assets 폴더의 JSON 파일을 읽음 (Android Context 필요)
+JSON 파싱 (StationListWrapper)	Gson 라이브러리 사용 (JVM 전용)
+위치, 알림, 위젯, 화면	플랫폼 API
+
+3단계: 옮기다가 걸린 3가지
+- 보기에는 전부 "순수 Kotlin"이었는데, 실제로는 JVM·Android 전용이 숨어 있었습니다. commonMain에서는 이런 것들이 컴파일 에러를 냅니다.
+- 실제 사용된 코드들을 나열해보자면 첫 번째로 거리 계산의 Math.toRadians — Java 표준 라이브러리
+
+전 (app)
+val R = 6371000.0
+val dLat = Math.toRadians(lat2 - lat1)
+val dLon = Math.toRadians(lon2 - lon1)
+val a = sin(dLat / 2).pow(2.0) +
+    cos(Math.toRadians(lat1)) *
+    cos(Math.toRadians(lat2)) * ...
+
+후 (shared/commonMain)
+val earthRadiusMeters = 6_371_000.0
+val radiansPerDegree = PI / 180.0
+val dLat = (lat2 - lat1) * radiansPerDegree
+val dLon = (lon2 - lon1) * radiansPerDegree
+val a = sin(dLat / 2).pow(2.0) +
+    cos(lat1 * radiansPerDegree) *
+    cos(lat2 * radiansPerDegree) * ...
+
+- `Math`는 **Java**의 클래스입니다. Android는 JVM 위에서 돌아가므로 당연히 있지만, iOS에는 Java가 없습니다.
+- `sin`, `cos`, `PI`는 Kotlin 표준 라이브러리(`kotlin.math`)라 어디서든 동작합니다.
+- 재미있는 점은 원래 코드도 `sin`, `cos`는 이미 `kotlin.math`를 쓰고 있었다는 것입니다. **딱 `Math.toRadians` 하나만** Java였습니다. 이런 부분은 눈으로 찾기 어렵고, 옮겨서 컴파일해 봐야 드러납니다.
+- 이 기회에 `R` 같은 한 글자 변수명도 의미가 보이는 이름으로 바꿨습니다.
+
+-  두번째로 UseCase의 @Inject constructor — JVM용 의존성 주입 어노테이션
+**전 (app)**
+import javax.inject.Inject
+
+class StationSearchUseCase @Inject constructor(
+    private val stationRepository: StationRepository
+) { ... }
+
+후 (shared/commonMain)
+// import 없음
+
+class StationSearchUseCase(
+    private val stationRepository: StationRepository
+) { ... }
+
+- `@Inject`는 **Hilt가 이 클래스를 자동으로 만들 수 있게** 붙이는 표시입니다.
+- 그런데 `javax.inject`는 JVM 라이브러리라 `commonMain`에서 쓸 수 없습니다. 무엇보다 **공통 코드는 Hilt를 몰라야** 합니다. iOS에는 Hilt가 없기 때문입니다.
+- 해결: 어노테이션을 지우고, **Hilt가 있는 app 쪽에서 직접 만들어 주는 방식**으로 바꿨습니다.
+
+// app/.../domain/di/UseCaseModule.kt (Hilt 모듈, app에 있음)
+@Provides
+fun provideStationSearchUseCase(repository: StationRepository): StationSearchUseCase {
+    return StationSearchUseCase(repository)
+}
+
+@Provides
+fun provideGetClosestStationUseCase(repository: StationRepository): GetClosestStationUseCase {
+    return GetClosestStationUseCase(repository)
+}
+
+- 전에는 "클래스가 Hilt에게 자신을 만들어 달라고 요청"했다면, 이제는 "Hilt 쪽이 공통 클래스를 가져다 만들어" 줍니다.
+
+- 마지막으로, 역 모델의 Gson @SerializedName — JVM용 JSON 라이브러리
+전 (app/SubwayStation.kt)
+import com.google.gson.annotations.SerializedName
+
+data class SubwayStation(
+    val line: String,
+    val name: String,
+    ...
+)
+
+data class StationListWrapper(
+    @SerializedName("DATA")
+    val data: List<SubwayStation>
+)
+
+후
+// shared/commonMain/SubwayStation.kt
+data class SubwayStation(
+    val line: String,
+    val name: String,
+    ...
+)
+
+// app/StationListWrapper.kt (app에 남김)
+data class StationListWrapper(
+    @SerializedName("DATA")
+    val data: List<SubwayStation>
+)
+
+- 역 모델 파일 안에 **JSON 파싱용 래퍼 클래스**가 같이 들어 있었고, 그 래퍼가 Gson 어노테이션을 쓰고 있었습니다.
+- Gson은 JVM 전용 라이브러리라 파일을 통째로 옮기면 에러가 납니다.
+- 이에 따라 **모델(공통)과 파싱 방식(플랫폼)을 분리**했습니다. 모델만 shared로, 파싱 래퍼는 app에 두었습니다.
+- 참고: 나중에 JSON 파싱까지 공유하고 싶다면 KMP를 지원하는 `kotlinx.serialization`으로 바꾸면 됩니다. 지금은 "작게 옮기기"가 목표라 분리만 했습니다.
+
+이제 다음 게시글에서는 iOS 프로젝트는 어떻게 준비하고, 최초 빌드 상태부터 확인해보도록 하겠습니다.
