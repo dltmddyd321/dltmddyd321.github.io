@@ -94,7 +94,7 @@ TimeBlocks(회사 Android 앱, `android-5.x` 레포) 관련 작업을 소재로 
 - `1차 시도/2차 시도` 같은 번호 서사를 쓰지 않고, 헤딩에도 번호를 붙이지 않는다.
 - Bottom Sheet, Navigation Bar, Status Bar처럼 English 기술 용어는 억지로 한글화하지 않고 그대로 쓴다.
 - 한 문장씩 줄바꿈하는 짧은 줄 단위 문단으로 쓴다.
-- 결말에 "정리"·교훈 섹션을 두지 않는다. 마지막 문장은 사실이나 장면으로 끝낸다. 첫 문장은 배경이 아니라 결과·핵심으로 시작한다. (전역 `~/.claude/rules/common/writing.md`의 AI 티 빼기 지침을 따른다)
+- 결말에 "정리"·교훈 섹션을 두지 않는다. 마지막 문장은 사실이나 장면으로 끝낸다. 첫 문장은 배경이 아니라 결과·핵심으로 시작한다. ([seungyong-ai-kit](https://github.com/dltmddyd321/seungyong-ai-kit)의 `writing/prose-structure.md` AI 티 빼기 지침을 따른다. 이 기기에서는 `~/Documents/Antigravity/seungyong-ai-kit`에 클론해 두었고 `~/.claude/CLAUDE.md`에서 `writing/*.md`를 import한다)
 - 핵심 원인 규명에 기여하지 않는 곁가지 에피소드는 통째로 뺀다.
 - 코드·명령어 블록 앞은 "쓴 명령은 두 개입니다."처럼 딱 끊어 선언하지 말고, "아래 명령어 두 개를 사용해서 확인 가능합니다."처럼 뒤 내용으로 자연스럽게 잇는다.
 
