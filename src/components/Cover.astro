@@ -38,6 +38,30 @@ const startX = sourceX + units(source) * sourceSize + 18;
 const endX = 742;
 const centerY = 200;
 
+const variant = (seed >>> 3) % 2 === 0 ? 'lanes' : 'orbit';
+
+const RINGS = [72, 122, 176];
+const LABELED_RINGS = [1, 2];
+const orbitRings = RINGS.map((radius, ring) => {
+  const slot = LABELED_RINGS.indexOf(ring);
+  const members =
+    slot < 0
+      ? []
+      : tags.slice(0, MAX_LANES).filter((_, index) => index % LABELED_RINGS.length === slot);
+  const offset = (seed % 360) + ring * 47;
+  return {
+    radius,
+    duration: 42 + ring * 20,
+    reverse: ring % 2 === 1,
+    satellites: members.map((tag, index) => ({
+      label: fit(tag),
+      angle: Math.round(offset + (360 / members.length) * index) % 360,
+      color: beam(ring + index * RINGS.length + 1),
+    })),
+    particles: [0, 1].map((index) => Math.round(offset + 90 + index * 180) % 360),
+  };
+});
+
 const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
   const spread = all.length === 1 ? 0 : 240 / (all.length - 1);
   const y = all.length === 1 ? centerY : 80 + spread * index;
@@ -56,6 +80,43 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
     <img class="art" src={image} alt="" loading="lazy" decoding="async" />
   ) : (
   <div class="drift">
+    {variant === 'orbit' ? (
+    <svg class="art orbit-art" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet">
+      <g transform="translate(400 225)">
+        <circle class="wave" r="176" />
+        <circle class="wave late" r="176" />
+        {orbitRings.map((ring) => (
+          <circle class="ring" r={ring.radius} />
+        ))}
+        {orbitRings.map((ring) => (
+          <g
+            class:list={['spin', { reverse: ring.reverse }]}
+            style={`--duration:${ring.duration}s`}
+          >
+            {ring.particles.map((angle) => (
+              <g transform={`rotate(${angle})`}>
+                <circle class="particle" cx={ring.radius} cy="0" r="2.5" />
+              </g>
+            ))}
+            {ring.satellites.map((satellite) => (
+              <g transform={`rotate(${satellite.angle})`} style={`--beam:${satellite.color}`}>
+                <g transform={`translate(${ring.radius} 0)`}>
+                  <g class="upright" style={`--angle:${satellite.angle}deg`}>
+                    <circle class="node" r="4" />
+                    <text class="label below" x="0" y="22">{satellite.label}</text>
+                  </g>
+                </g>
+              </g>
+            ))}
+          </g>
+        ))}
+        <g style={`--beam:${beam(0)}`}>
+          <circle class="core" r="46" />
+          <text class="label source center" x="0" y="0">{source}</text>
+        </g>
+      </g>
+    </svg>
+    ) : (
     <svg class="art" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet">
       {lanes.map((lane, index) => (
         <g style={`--beam:${lane.color};--lane:${index}`}>
@@ -70,6 +131,7 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
         <text class="label source" x={sourceX} y={centerY}>{source}</text>
       </g>
     </svg>
+    )}
   </div>
   )}
   {!image && <div class="light"></div>}
@@ -127,6 +189,51 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
     fill: color-mix(in srgb, var(--beam) var(--cover-ink), #000);
   }
 
+  .label.center,
+  .label.below {
+    text-anchor: middle;
+  }
+
+  .label.center {
+    font-size: 26px;
+  }
+
+  .orbit-art {
+    top: 0;
+    height: 100%;
+    aspect-ratio: auto;
+    transform: none;
+  }
+
+  .ring {
+    fill: none;
+    stroke: var(--text-faint);
+    stroke-width: 1;
+    stroke-dasharray: 2 6;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.7;
+  }
+
+  .core {
+    fill: color-mix(in srgb, var(--beam) 12%, transparent);
+    stroke: color-mix(in srgb, var(--beam) var(--cover-ink), #000);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.6;
+  }
+
+  .particle {
+    fill: var(--text-faint);
+  }
+
+  .wave {
+    fill: none;
+    stroke: var(--text-faint);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+  }
+
   .lane,
   .pulse {
     fill: none;
@@ -181,6 +288,27 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
       animation: cover-light 16s ease-in-out infinite;
     }
 
+    .spin {
+      animation: orbit-spin var(--duration) linear infinite;
+    }
+
+    .spin .upright {
+      animation: orbit-counter var(--duration) linear infinite;
+    }
+
+    .spin.reverse,
+    .spin.reverse .upright {
+      animation-direction: reverse;
+    }
+
+    .wave {
+      animation: orbit-wave 6s var(--ease-out) infinite;
+    }
+
+    .wave.late {
+      animation-delay: 3s;
+    }
+
     .pulse {
       opacity: 1;
       animation: cover-pulse 3.2s linear infinite;
@@ -207,6 +335,36 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
     50% {
       transform: translateX(8%);
       opacity: 0.3;
+    }
+  }
+
+  .upright {
+    rotate: calc(var(--angle) * -1);
+  }
+
+  @keyframes orbit-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes orbit-counter {
+    from {
+      rotate: calc(var(--angle) * -1);
+    }
+    to {
+      rotate: calc(var(--angle) * -1 - 360deg);
+    }
+  }
+
+  @keyframes orbit-wave {
+    from {
+      scale: 0.25;
+      opacity: 0.9;
+    }
+    to {
+      scale: 1.15;
+      opacity: 0;
     }
   }
 

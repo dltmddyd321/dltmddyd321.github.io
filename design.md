@@ -90,6 +90,8 @@
 | 커버 drift | 천천히 흔들림 | 24s ease-in-out, ±1% / ±0.6% |
 | 커버 light | soft-light 빛 띠가 지나감 | 16s, opacity 0.08 ↔ 0.3 |
 | 커버 pulse | 선 위로 짧은 대시가 흐름 | 3.2s linear, 선마다 0.6s 엇갈림 |
+| 궤도 회전 | 태그가 동심원 궤도를 따라 돎, 라벨은 똑바로 유지 | 42s / 62s / 82s linear, 궤도마다 방향 교차 |
+| 궤도 파동 | 중심에서 원이 퍼져 나감 | 6s ease-out, 두 개가 3s 엇갈림 |
 | 스크롤 reveal | 아래에서 떠오르며 등장 | 480ms, 카드 70ms stagger |
 | 공유 바 | 제목이 화면 밖으로 나가면 등장 | 320ms spring `cubic-bezier(0.34, 1.56, 0.64, 1)` |
 | 배포 토스트 | 회전하는 빛 테두리 | conic-gradient `@property --beam-angle`, 10s |
@@ -100,7 +102,7 @@ reveal은 `<head>`의 inline 스크립트가 `html[data-reveal]`을 붙였을 �
 ## Component inventory
 
 - `BaseLayout` — sticky blur 내비, `.container` / 사이드바 / `article` 세 가지 본문 모드, 푸터, 배포 토스트, reveal·parallax 스크립트
-- `Cover` — 글 본문에 첨부 이미지가 있으면 첫 이미지(`lib/postThumbnail.ts`)를 꽉 채워 쓰고, 없으면 생성형 커버를 그린다. 생성형은 왼쪽 카테고리 라벨에서 오른쪽 태그(최대 5개)로 곡선이 갈라진다. 색은 slug 해시로 정해져 글마다 고정된다
+- `Cover` — 글 본문에 첨부 이미지가 있으면 첫 이미지(`lib/postThumbnail.ts`)를 꽉 채워 쓰고, 없으면 생성형 커버를 그린다. 생성형은 두 가지다. lanes는 왼쪽 카테고리 라벨에서 오른쪽 태그(최대 5개)로 곡선이 갈라지고, orbit은 가운데 카테고리를 중심으로 태그가 동심원 궤도를 돈다. 어느 쪽을 쓸지와 색은 slug 해시로 정해져 글마다 고정된다
 - `FeaturedPost` — 홈 최상단 2단 대표 글 카드
 - `PostCard` — 카드 그리드 항목(카테고리·날짜 / 커버 22:15 / 제목 / 시리즈 / 설명)
 - `PostRow` / `ExternalRow` — `/posts` 피드의 표 형태 행. 위쪽 1px 선만 둔다
