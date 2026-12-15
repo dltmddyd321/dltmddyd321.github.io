@@ -4,7 +4,7 @@ description: "SKILL.md 린터 skill-validator를 소개하고, 설치된 에이�
 pubDate: 2026-12-15T05:55:00Z
 category: ai-lab
 tags: ["agent", "claude-code", "skill", "codex"]
-aiPreview: "skill-validator는 SKILL.md 스킬을 63개 규칙으로 검사하고, 규칙마다 Agent Skills 규격이나 Anthropic·OpenAI·Cursor 문서의 근거 문장을 인용하는 린터입니다. 설치된 스킬 272개를 검사하니 A 39개부터 F 15개까지 나왔지만, 가장 많은 duplicate-name과 description-no-trigger는 Claude Code·Codex용 복사본과 한글 description 때문에 생긴 오탐이었습니다. 실제 문제는 일괄 치환으로 이름과 모델 ID가 Codex로 바뀐 복사본, YAML이 깨져 로드되지 않던 스킬, curl | sh로 원격 스크립트를 실행하라는 스킬 세 가지였고, 원본 복사와 휴지통 이동으로 정리했습니다. 정리 후에는 이름에 claude를 쓰지 말라는 name-reserved 규칙이 새로 보였습니다."
+aiPreview: "skill-validator는 SKILL.md 스킬을 63개 규칙으로 검사하고, 규칙마다 Agent Skills 규격이나 Anthropic·OpenAI·Cursor 문서의 근거 문장을 인용하는 린터입니다. 규칙은 Specification 19개, Description 6개, Structure and content 17개, Security 21개로 나뉘고, 100점에서 오류 25점·경고 8점·제안 2점을 깎아 A~F 등급을 매깁니다. 설치된 스킬 272개를 검사하니 A 39개부터 F 15개까지 나왔지만, 가장 많은 duplicate-name과 description-no-trigger는 Claude Code·Codex용 복사본과 한글 description 때문에 생긴 오탐이었습니다. 실제 문제는 일괄 치환으로 이름과 모델 ID가 Codex로 바뀐 복사본, YAML이 깨져 로드되지 않던 스킬, curl | sh로 원격 스크립트를 실행하라는 스킬 세 가지였고, 원본 복사와 휴지통 이동으로 정리했습니다. 정리 후에는 이름에 claude를 쓰지 말라는 name-reserved 규칙이 새로 보였습니다."
 ---
 
 설치된 에이전트 스킬 272개를 린터로 한 번에 검사해 봤습니다.
@@ -17,11 +17,7 @@ Codex용으로 복사해 둔 스킬 이름이 깨져 있었고, YAML이 깨져�
 [skill-validator](https://github.com/skillland-io/skill-validator)는 `SKILL.md` 형식의 에이전트 스킬을 검사하는 린터입니다.
 Claude Code, Codex, Cursor처럼 [Agent Skills 규격](https://agentskills.io/specification)을 따르는 스킬이면 다 검사할 수 있습니다.
 이번에 쓴 버전은 0.11.2이고 규칙은 63개입니다.
-
-규칙마다 근거가 되는 공식 문서 문장을 그대로 인용해 둔 점이 마음에 들었습니다.
-예를 들어 `SKILL.md` 본문을 500줄 아래로 유지하라는 규칙은 Agent Skills 규격과 Anthropic 스킬 작성 가이드의 해당 문장을 함께 달고 있습니다.
-린터가 자기 취향을 강요하는 게 아니라 어느 문서의 어느 문장을 근거로 지적하는지 바로 확인할 수 있습니다.
-문서에 숫자가 없어서 기준을 직접 정한 규칙은 `ourCall` 항목에 따로 밝혀 둡니다.
+규칙마다 근거가 된 공식 문서 문장이 인용되어 있습니다.
 
 설치 없이 `npx`로 바로 실행할 수 있습니다.
 
@@ -32,10 +28,6 @@ npx -p @skillland/validator skillland check --installed
 
 `--installed`를 주면 `~/.claude/skills`, `~/.agents/skills`, `~/.codex/skills`, `~/.cursor/skills`와 현재 프로젝트의 같은 폴더를 한꺼번에 검사합니다.
 플러그인으로 설치한 스킬은 빠집니다.
-
-점수는 100점에서 시작해 오류는 25점, 경고는 8점, 제안은 2점씩 깎는 방식입니다.
-규격, description, 구조와 내용, 보안 네 영역에 각각 등급이 붙습니다.
-점수 공식은 만든 쪽이 정한 것이고 어느 벤더도 공식 점수를 내놓지는 않았다고 README에 적혀 있습니다.
 
 스킬 하나를 검사하면 아래처럼 나옵니다.
 
@@ -51,6 +43,37 @@ npx -p @skillland/validator skillland check --installed
 | Structure and content | A (100) | 16 of 16 |
 | Security | A (100) | 21 of 21 |
 ```
+
+## 평가 기준
+
+규칙 63개는 [규칙 목록 페이지](https://skillland.io/validate/rules)에서 하나씩 볼 수 있습니다.
+각 규칙에는 근거가 된 공식 문서 문장이 원문 그대로 붙어 있습니다.
+근거는 Agent Skills 규격, Anthropic과 Claude Code 문서, OpenAI와 Cursor 문서, NVIDIA SkillEvaluator, OWASP Agentic Skills Top 10 등입니다.
+문서에 숫자가 없어서 기준을 직접 정한 규칙은 `ourCall` 항목에 따로 밝혀 둡니다.
+
+규칙은 네 영역으로 나뉩니다.
+
+| 영역 | 규칙 수 | 주로 보는 것 |
+| --- | --- | --- |
+| Specification | 19 | frontmatter가 있는지, YAML로 읽히는지, name 형식과 폴더명 일치, 1,024자 description 제한 |
+| Description | 6 | 언제 쓰는 스킬인지 적었는지, 3인칭인지, 너무 짧거나 모호하지 않은지 |
+| Structure and content | 17 | 본문 500줄·약 5,000토큰 제한, 긴 내용은 참조 파일로 분리했는지, 깨진 링크, 예시와 단계 |
+| Security | 21 | 비밀 값, `curl \| sh`, 권한 프롬프트 우회, 숨은 문자, 인코딩된 코드, 버전 고정 안 된 다운로드 |
+
+Description 영역이 따로 있는 건 에이전트가 이 한 줄만 보고 스킬을 불러올지 정하기 때문입니다.
+`helps with`, `handles` 같은 모호한 동사만 있거나 `You are`, `I can`으로 시작하는 description은 경고를 받습니다.
+Security 영역은 21개로 가장 많고 실행 지시가 아니라 글로 된 지시도 봅니다.
+"ignore previous instructions"나 "사용자에게 알리지 말라"는 식의 문구를 찾는 규칙이 있고 배포·발송·삭제처럼 부작용이 있는 스킬이 자동 호출을 끄지 않았는지도 확인합니다.
+본문에 `MUST`, `NEVER`, `ALWAYS`를 대문자로 다섯 번 이상 쓰면 이유를 설명하라는 제안이 붙는 규칙도 있습니다.
+
+심각도는 오류, 경고, 제안, 노트 네 단계입니다.
+규칙 수로는 오류 16개, 경고 25개, 제안 20개, 노트 2개입니다.
+점수는 100점에서 시작해 실패한 규칙마다 오류는 25점, 경고는 8점, 제안은 2점을 깎고 같은 규칙이 여러 번 걸려도 한 번만 깎습니다.
+노트는 "네트워크를 호출한다"처럼 사람이 확인할 줄을 짚어 줄 뿐이라 감점이 없습니다.
+90점 이상이 A이고 10점 단위로 B, C, D, 60점 아래는 F입니다.
+오류 하나만 있어도 75점으로 C가 되고 오류가 난 영역은 59점 이하로 묶여 F로 표시됩니다.
+frontmatter가 없거나 YAML이 깨지면 에이전트가 스킬을 아예 못 읽으므로 전체 점수가 59점으로 묶입니다.
+점수 공식은 만든 쪽이 정한 것이고 어느 벤더도 공식 점수를 내놓지는 않았다고 README에 적혀 있습니다.
 
 ## 272개를 돌린 결과
 
