@@ -3,6 +3,8 @@ import BaseLayout from './BaseLayout.astro';
 import { categoryLabel } from '../lib/categories';
 import { seriesTitle, type SeriesKey } from '../lib/series';
 import SeriesNav from '../components/SeriesNav.astro';
+import Cover from '../components/Cover.astro';
+import { longDate, isoDate } from '../lib/date';
 import { SITE, GISCUS } from '../lib/site';
 
 const giscusEnabled = GISCUS.repoId !== 'CHANGE_ME' && GISCUS.categoryId !== 'CHANGE_ME';
@@ -35,7 +37,6 @@ const { title, description, pubDate, category, tags, aiPreview, sourcePath, slug
 // table of contents is just noise.
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 const showToc = toc.length > 1;
-const dateStr = pubDate.toISOString().slice(0, 10);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -53,124 +54,138 @@ const jsonLd = {
   keywords: tags.join(', '),
 };
 ---
-
 <BaseLayout
   title={title}
   description={description}
-  statusLine={`$ cat ./posts/${category}/*.md`}
   ogType="article"
   publishedDate={pubDate}
   tags={tags}
   jsonLd={jsonLd}
+  article
 >
-  <article class="post" data-pagefind-body data-pagefind-meta="kind:글">
-    <header class="post-header">
-      <p class="kicker mono">&gt; {categoryLabel(category)}</p>
-      <h1>{title}</h1>
+  <article class="post">
+    {showToc && (
+      <nav class="toc" aria-label="목차" data-pagefind-ignore>
+        <p aria-hidden="true">On this page</p>
+        <ol>
+          {toc.map((heading) => (
+            <li class:list={{ sub: heading.depth === 3 }}>
+              <a href={`#${heading.slug}`}>{heading.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
 
+    <header class="post-header">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/posts">Posts</a>
+        <span class="faint" aria-hidden="true">/</span>
+        <a href={`/category/${category}`}>{categoryLabel(category)}</a>
+      </nav>
+      <h1>{title}</h1>
+    </header>
+
+    <div class="post-cover">
+      <Cover slug={slug} category={category} tags={tags} interactive={false} />
+    </div>
+
+    <dl class="meta" data-pagefind-ignore>
+      <dt>Author</dt>
+      <dd>LeeSeungYong</dd>
+      <dt>Date</dt>
+      <dd><time datetime={isoDate(pubDate)}>{longDate(pubDate)}</time></dd>
+      <dt>Category</dt>
+      <dd><a href={`/category/${category}`}>{categoryLabel(category)}</a></dd>
+      {series && (
+        <>
+          <dt>Series</dt>
+          <dd><a href={`/series/${series}`}>{seriesTitle(series)}</a></dd>
+        </>
+      )}
+      {tags.length > 0 && (
+        <>
+          <dt>Tags</dt>
+          <dd class="meta-tags">
+            {tags.map((tag: string) => <a href={`/tag/${tag}`}>#{tag}</a>)}
+          </dd>
+        </>
+      )}
+    </dl>
+
+    <div class="post-body" data-pagefind-body data-pagefind-meta="kind:글">
       {aiPreview && (
-        <aside class="ai-preview bracketed">
-          <span class="ai-preview-tag mono">✦ AI Preview</span>
+        <aside class="ai-preview">
+          <span class="ai-preview-tag"><span class="dot" aria-hidden="true"></span>AI Preview</span>
           <p>{aiPreview}</p>
         </aside>
       )}
 
       {series && <SeriesNav series={series} currentSlug={slug} variant="outline" />}
-    </header>
 
-    <div class="post-grid">
-      <aside class="side mono" data-pagefind-ignore>
-        <div class="side-block">
-          <span class="side-label">date</span>
-          <span>{dateStr}</span>
-        </div>
-        {series && (
-          <div class="side-block">
-            <span class="side-label">series</span>
-            <a class="series-link" href={`/series/${series}`}>{seriesTitle(series)}</a>
-          </div>
-        )}
-        <div class="side-block">
-          <span class="side-label">category</span>
-          <a class="chip" href={`/category/${category}`}>{categoryLabel(category)}</a>
-        </div>
-        {tags.length > 0 && (
-          <div class="side-block">
-            <span class="side-label">tags</span>
-            <div class="tag-list">
-              {tags.map((tag: string) => <a class="tag" href={`/tag/${tag}`}>#{tag}</a>)}
-            </div>
-          </div>
-        )}
-
-        {showToc && (
-          <nav class="side-block toc" aria-label="목차">
-            <span class="side-label">contents</span>
-            <ol>
-              {toc.map((heading) => (
-                <li class:list={{ sub: heading.depth === 3 }}>
-                  <a href={`#${heading.slug}`}>{heading.text}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
-      </aside>
-
-      <div class="content">
+      <div class="content prose">
         <slot />
       </div>
+
+      {series && <SeriesNav series={series} currentSlug={slug} variant="pager" />}
+
+      <footer class="post-footer" data-pagefind-ignore>
+        <a class="back" href="/posts">&larr; 전체 글</a>
+        <div class="post-actions">
+          <a href={`/write?edit=${encodeURIComponent(sourcePath)}`} id="edit-link" class="pill" hidden>
+            수정
+          </a>
+          <button type="button" id="delete-btn" class="pill" data-path={sourcePath} data-title={title} hidden>
+            삭제
+          </button>
+        </div>
+      </footer>
+
+      {giscusEnabled && (
+        <section class="comments" data-pagefind-ignore>
+          <h2 class="comments-title">Comments</h2>
+          <script
+            is:inline
+            src="https://giscus.app/client.js"
+            data-repo={GISCUS.repo}
+            data-repo-id={GISCUS.repoId}
+            data-category={GISCUS.category}
+            data-category-id={GISCUS.categoryId}
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="bottom"
+            data-theme="preferred_color_scheme"
+            data-lang="ko"
+            crossorigin="anonymous"
+            async
+          />
+        </section>
+      )}
     </div>
 
-    {series && <SeriesNav series={series} currentSlug={slug} variant="pager" />}
-
-    <footer class="post-footer">
-      <a href="/">&larr; 목록으로</a>
-      <div class="post-actions">
-        <a
-          href={`/write?edit=${encodeURIComponent(sourcePath)}`}
-          id="edit-link"
-          class="pill mono"
-          hidden
-        >
-          ✎ 수정
+    <div class="dock-slot" data-pagefind-ignore>
+      <div class="dock" id="share-dock">
+        <a class="icon-btn" href="/posts" aria-label="전체 글">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" /></svg>
         </a>
-        <button
-          type="button"
-          id="delete-btn"
-          class="pill mono"
-          data-path={sourcePath}
-          data-title={title}
-          hidden
-        >
-          🗑 삭제
+        <button type="button" class="icon-btn" id="copy-link" aria-label="링크 복사">
+          <svg data-idle width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.1-2.1a3 3 0 0 0-4.2-4.2l-.8.8" /><path d="M9.5 6.5a3 3 0 0 0-4.2 0L3.2 8.6a3 3 0 0 0 4.2 4.2l.8-.8" /></svg>
+          <svg data-done width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
         </button>
-        <button type="button" id="share-btn" class="pill mono" data-share-title={title}>공유하기 ↗</button>
+        <button type="button" class="icon-btn" id="native-share" aria-label="공유" data-share-title={title} hidden>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3" /><path d="M3.5 8.5v4.5h9V8.5" /></svg>
+        </button>
+        <a class="icon-btn" href={`https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(new URL(Astro.url.pathname, SITE.url).href)}`} target="_blank" rel="noopener" aria-label="X에 공유">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+        </a>
+        <a class="icon-btn" href="#top" id="to-top" aria-label="맨 위로">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4" /></svg>
+        </a>
+        <span class="sr-only" role="status" id="share-status"></span>
       </div>
-    </footer>
-
-    {giscusEnabled && (
-      <section class="comments">
-        <h2 class="comments-title mono">Comments</h2>
-        <script
-          is:inline
-          src="https://giscus.app/client.js"
-          data-repo={GISCUS.repo}
-          data-repo-id={GISCUS.repoId}
-          data-category={GISCUS.category}
-          data-category-id={GISCUS.categoryId}
-          data-mapping="pathname"
-          data-strict="0"
-          data-reactions-enabled="1"
-          data-emit-metadata="0"
-          data-input-position="bottom"
-          data-theme="transparent_dark"
-          data-lang="ko"
-          crossorigin="anonymous"
-          async
-        />
-      </section>
-    )}
+    </div>
   </article>
 </BaseLayout>
 
@@ -244,7 +259,7 @@ const jsonLd = {
     } catch {
       alert('삭제에 실패했습니다.');
       deleteBtn.disabled = false;
-      deleteBtn.textContent = '🗑 삭제';
+      deleteBtn.textContent = '삭제';
     }
   });
 </script>
@@ -266,8 +281,8 @@ const jsonLd = {
     let current: HTMLAnchorElement | null = null;
     const setCurrent = (link: HTMLAnchorElement | undefined) => {
       if (!link || link === current) return;
-      current?.classList.remove('current');
-      link.classList.add('current');
+      current?.removeAttribute('aria-current');
+      link.setAttribute('aria-current', 'true');
       current = link;
     };
 
@@ -285,33 +300,73 @@ const jsonLd = {
 </script>
 
 <script>
-  const shareBtn = document.getElementById('share-btn') as HTMLButtonElement | null;
+  const dock = document.getElementById('share-dock');
+  const header = document.querySelector('.post-header');
+  if (dock && header) {
+    document.documentElement.setAttribute('data-dock', '');
+    const observer = new IntersectionObserver(([entry]) => {
+      dock.toggleAttribute('data-shown', !entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    observer.observe(header);
+  }
 
-  shareBtn?.addEventListener('click', async () => {
-    const shareData = {
-      title: shareBtn.dataset.shareTitle ?? document.title,
-      url: location.href,
-    };
+  document.getElementById('to-top')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    window.scrollTo({ top: 0 });
+  });
 
-    if (navigator.share) {
-      try {
-        await navigator.share(shareData);
-      } catch {
-        // User cancelled the share sheet — not an error.
-      }
-      return;
-    }
-
+  const status = document.getElementById('share-status');
+  const copyButton = document.getElementById('copy-link');
+  copyButton?.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(shareData.url);
-      const original = shareBtn.textContent;
-      shareBtn.textContent = '링크 복사됨!';
-      setTimeout(() => {
-        shareBtn.textContent = original;
-      }, 1500);
+      await navigator.clipboard.writeText(location.href);
+      copyButton.setAttribute('data-copied', '');
+      if (status) status.textContent = '링크를 복사했습니다';
+      setTimeout(() => copyButton.removeAttribute('data-copied'), 1600);
     } catch {
-      alert(shareData.url);
+      window.prompt('링크를 복사하세요', location.href);
     }
+  });
+
+  const nativeShare = document.getElementById('native-share') as HTMLButtonElement | null;
+  if (nativeShare && typeof navigator.share === 'function') {
+    nativeShare.hidden = false;
+    nativeShare.addEventListener('click', async () => {
+      try {
+        await navigator.share({ title: nativeShare.dataset.shareTitle ?? document.title, url: location.href });
+      } catch {
+        // The share sheet was dismissed.
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLPreElement>('.content > pre').forEach((pre) => {
+    const block = document.createElement('div');
+    block.className = 'code-block';
+    pre.replaceWith(block);
+    block.append(pre);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'code-copy';
+    button.textContent = 'Copy';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        button.textContent = 'Copied';
+        button.setAttribute('data-copied', '');
+        setTimeout(() => {
+          button.textContent = 'Copy';
+          button.removeAttribute('data-copied');
+        }, 1600);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        getSelection()?.removeAllRanges();
+        getSelection()?.addRange(range);
+      }
+    });
+    block.append(button);
   });
 </script>
 
@@ -331,18 +386,17 @@ const jsonLd = {
 
     importUnanalyzed('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
       .then(({ default: mermaid }) => {
-        // Mirrors the dark palette in global.css — mermaid has no CSS-variable
-        // theming API, so the hex values are duplicated here by necessity.
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
         mermaid.initialize({
           startOnLoad: false,
-          theme: 'dark',
+          theme: dark ? 'dark' : 'neutral',
           themeVariables: {
-            background: '#0b0c0a',
-            primaryColor: '#1a1c16',
-            primaryTextColor: '#ece9df',
-            primaryBorderColor: '#e0a458',
-            lineColor: '#8f9285',
-            fontFamily: 'ui-monospace, SF Mono, JetBrains Mono, Menlo, Consolas, monospace',
+            background: dark ? '#000000' : '#ffffff',
+            primaryColor: dark ? '#101010' : '#f7f7f7',
+            primaryTextColor: dark ? '#ffffff' : '#000000',
+            primaryBorderColor: dark ? '#4d4d4d' : '#b3b3b3',
+            lineColor: dark ? '#999999' : '#666666',
+            fontFamily: getComputedStyle(document.body).fontFamily,
           },
         });
         return mermaid.run();
@@ -355,207 +409,172 @@ const jsonLd = {
 </script>
 
 <style>
-  /* Header and grid share one width so the title lines up with the meta rail
-     instead of stretching across the full shell. */
   .post {
-    --rail: minmax(140px, 180px);
-    --post-gap: clamp(24px, 4vw, 48px);
-    max-width: calc(180px + var(--post-gap) + var(--prose-max));
-    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: calc(var(--prose-max) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 0 var(--gutter) 7.5rem;
+  }
+
+  .post > * {
+    min-width: 0;
+  }
+
+  .toc {
+    display: none;
   }
 
   .post-header {
-    padding: 8px 0 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    margin-bottom: 3rem;
+    padding: 0.75rem 0 1.75rem;
     border-bottom: 1px solid var(--border);
   }
 
-  .kicker {
-    color: var(--accent);
-    font-size: 0.8rem;
-    margin: 0 0 12px;
+  .crumbs {
+    display: flex;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+  }
+
+  .crumbs a {
+    transition: color 150ms ease-out;
+  }
+
+  .crumbs a:hover {
+    color: var(--text);
   }
 
   h1 {
-    font-size: clamp(1.8rem, 4vw, 2.5rem);
-    line-height: 1.3;
-    margin: 0 0 14px;
+    margin: 0;
+    font-size: 2.25rem;
+    line-height: 2.875rem;
   }
 
-  /* Square corners here, unlike the site's other boxes — crop marks only read
-     as registration marks against a hard corner, not a rounded one. */
-  .ai-preview {
+  .post-cover {
+    aspect-ratio: 5 / 2;
+    margin-bottom: 3rem;
+  }
+
+  .meta {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.5rem 1.5rem;
+    margin: 0 0 3rem;
+    padding: 1.25rem;
+    background: var(--surface);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+  }
+
+  .meta dt {
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .meta dd {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .meta a {
+    text-decoration: underline;
+    text-decoration-color: var(--text-faint);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 150ms ease-out;
+  }
+
+  .meta a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .post-body {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-top: 20px;
-    padding: 16px 20px;
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-line);
+    gap: 2rem;
+  }
+
+  .ai-preview {
+    padding: 1.25rem;
+    background: var(--surface);
   }
 
   .ai-preview-tag {
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .dot {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 30%, transparent);
   }
 
   .ai-preview p {
     margin: 0;
-    font-size: 0.92rem;
+    color: var(--text-body);
     line-height: 1.6;
-    color: var(--text);
   }
 
-  /* Meta rail + prose, capped at the reading measure and centred as a pair so
-     the extra room on a wide shell falls outside rather than stretching lines. */
-  .post-grid {
-    display: grid;
-    grid-template-columns: var(--rail) minmax(0, var(--prose-max));
-    gap: var(--post-gap);
-    padding-top: 32px;
+  .content :global(.code-block) {
+    position: relative;
   }
 
-  /* Sticky so the table of contents stays reachable while reading. Capped to
-     the viewport with its own scroll, or a long list would run off-screen with
-     no way back to it. */
-  .side {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    font-size: 0.78rem;
-    position: sticky;
-    top: 24px;
-    max-height: calc(100vh - 48px);
-    overflow-y: auto;
+  .content :global(.code-block pre) {
+    padding-top: 2.75rem;
   }
 
-  .toc ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .toc li.sub {
-    padding-left: 12px;
-  }
-
-  .toc a {
+  .content :global(.code-copy) {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
     color: var(--text-muted);
-    line-height: 1.45;
-    display: block;
-    border-left: 2px solid transparent;
-    padding-left: 8px;
-    margin-left: -10px;
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    cursor: pointer;
+    transition: color 150ms ease-out;
   }
 
-  .toc a:hover {
-    color: var(--accent);
-    text-decoration: none;
-  }
-
-  /* Set by the observer below as each section scrolls into view. */
-  .toc a.current {
+  .content :global(.code-copy:hover),
+  .content :global(.code-copy[data-copied]) {
     color: var(--text);
-    border-left-color: var(--accent);
-  }
-
-  /* Anchor jumps otherwise land the heading flush against the viewport edge. */
-  .content :global(h2),
-  .content :global(h3) {
-    scroll-margin-top: 24px;
-  }
-
-  .side-block {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .side-label {
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.68rem;
-  }
-
-  .series-link {
-    color: var(--text);
-    line-height: 1.45;
-  }
-
-  .series-link:hover {
-    color: var(--accent);
-    text-decoration: none;
-  }
-
-  .tag-list {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .tag {
-    color: var(--text-muted);
-  }
-
-  .content {
-    font-size: 1.05rem;
-    max-width: var(--prose-max);
-    min-width: 0;
-  }
-
-  .content :global(h2) {
-    font-size: 1.4rem;
-    margin: 2em 0 0.6em;
-  }
-
-  .content :global(h3) {
-    font-size: 1.15rem;
-    margin: 1.8em 0 0.5em;
-  }
-
-  .content :global(p) {
-    margin: 0 0 1.2em;
-  }
-
-  /* Editorial drop cap on the opening paragraph only. Korean syllables are
-     full-width and visually heavier than a Latin capital, so the scale is
-     kept modest — a 3-line cap that works for "A" swallows "안". */
-  .content :global(> p:first-child::first-letter) {
-    float: left;
-    margin: 0.08em 0.12em 0 0;
-    font-size: 2.8em;
-    line-height: 0.86;
-    font-weight: 800;
-    color: var(--accent);
-  }
-
-  .content :global(ul),
-  .content :global(ol) {
-    margin: 0 0 1.2em;
-    padding-left: 1.4em;
   }
 
   .content :global(.mermaid) {
     display: flex;
     justify-content: center;
-    margin: 1.6em 0;
-    padding: 16px;
+    padding: 1.25rem;
     overflow-x: auto;
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
   }
 
   .content :global(.video-embed) {
     position: relative;
     aspect-ratio: 16 / 9;
-    margin: 1.6em 0;
-    border-radius: 8px;
     overflow: hidden;
   }
 
@@ -569,25 +588,22 @@ const jsonLd = {
 
   .content :global(.link-preview-card) {
     display: flex;
-    gap: 16px;
-    margin: 1.6em 0;
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    gap: 1rem;
     overflow: hidden;
     background: var(--surface);
     color: var(--text);
     text-decoration: none;
+    transition: background-color 200ms ease-out;
   }
 
   .content :global(.link-preview-card:hover) {
-    border-color: var(--accent-line);
-    text-decoration: none;
+    background: color-mix(in srgb, var(--surface) 100%, var(--text) 4%);
   }
 
   .content :global(.link-preview-image) {
     flex-shrink: 0;
-    width: 160px;
-    background-color: var(--surface-2);
+    width: 10rem;
+    background-color: var(--border);
     background-size: cover;
     background-position: center;
   }
@@ -596,105 +612,240 @@ const jsonLd = {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: 0.25rem;
     min-width: 0;
-    padding: 12px 16px 12px 0;
+    padding: 0.875rem 1.25rem 0.875rem 0;
   }
 
   .content :global(.link-preview-domain) {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--text-muted);
+    font-size: 0.75rem;
   }
 
   .content :global(.link-preview-title) {
-    font-weight: 700;
-    font-size: 0.98rem;
     overflow: hidden;
+    color: var(--text);
+    font-weight: 400;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .content :global(.link-preview-desc) {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 0.875rem;
     -webkit-box-orient: vertical;
-  }
-
-  @media (max-width: 480px) {
-    .content :global(.link-preview-card) {
-      flex-direction: column;
-    }
-
-    .content :global(.link-preview-image) {
-      width: 100%;
-      height: 140px;
-    }
+    -webkit-line-clamp: 2;
   }
 
   .post-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    margin-top: 48px;
-    padding-top: 20px;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1.5rem;
     border-top: 1px solid var(--border);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .back {
+    color: var(--text-muted);
+    transition: color 150ms ease-out;
+  }
+
+  .back:hover {
+    color: var(--text);
   }
 
   .post-actions {
     display: flex;
-    align-items: center;
-    gap: 10px;
+    gap: 0.5rem;
   }
 
-  /* The one place a pill deviates from the shared hover accent — delete is
-     destructive, so its hover state reads as a warning instead. */
   #delete-btn:hover {
-    border-color: #d9534f;
-    color: #d9534f;
-  }
-
-  .comments {
-    max-width: var(--prose-max);
-    margin: 40px auto 0;
+    color: var(--danger);
   }
 
   .comments-title {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    margin: 0 0 16px;
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+    line-height: 1.75rem;
   }
 
-  /* Keeping the rail below this squeezes prose under ~35 Korean chars a line,
-     which reads choppy — give tablets the full width instead. */
-  @media (max-width: 820px) {
-    .post-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
+  .dock-slot {
+    position: sticky;
+    bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    margin-top: 3rem;
+    pointer-events: none;
+  }
+
+  .dock {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    height: 2.75rem;
+    padding: 0 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: 1.375rem;
+    background-color: var(--glass-fill);
+    backdrop-filter: blur(40px) saturate(1.5);
+    -webkit-backdrop-filter: blur(40px) saturate(1.5);
+    box-shadow: var(--glass-shadow);
+    pointer-events: auto;
+    transition:
+      opacity 160ms ease-out,
+      transform 320ms var(--ease-spring);
+  }
+
+  :global(html[data-dock]) .dock:not([data-shown], :has(:focus-visible)) {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.94);
+    pointer-events: none;
+    transition:
+      opacity 140ms ease-in,
+      transform 140ms ease-in;
+  }
+
+  .dock .icon-btn svg {
+    grid-area: 1 / 1;
+    transition: opacity 150ms ease-out;
+  }
+
+  #copy-link:not([data-copied]) [data-done],
+  #copy-link[data-copied] [data-idle] {
+    opacity: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .post-header {
+      padding-top: 1.5rem;
     }
 
-    .side {
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 24px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      position: static;
-      max-height: none;
-      overflow-y: visible;
+    h1 {
+      font-size: 3rem;
+      line-height: 3.75rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .post {
+      grid-template-columns: var(--rail-width) minmax(0, 1fr) var(--rail-width);
+      grid-template-rows: auto auto auto 1fr auto;
+      column-gap: 1.5rem;
+      max-width: var(--shell-max);
+      padding-inline: 0;
+    }
+
+    .post-header,
+    .post-cover,
+    .post-body {
+      grid-column: 2;
+      width: 100%;
+      max-width: var(--prose-max);
+      margin-inline: auto;
+    }
+
+    .post-header {
+      grid-row: 1;
+    }
+
+    .post-cover {
+      grid-row: 2;
+    }
+
+    .post-body {
+      grid-row: 3 / 5;
+    }
+
+    .dock-slot {
+      grid-column: 2;
+      grid-row: 5;
     }
 
     .toc {
-      flex-basis: 100%;
+      position: sticky;
+      top: var(--nav-height);
+      grid-column: 1;
+      grid-row: 1 / -1;
+      align-self: start;
+      display: block;
+      max-height: calc(100vh - var(--nav-height));
+      padding: 1.5rem 0 2.5rem 1.5rem;
+      overflow-y: auto;
+      scrollbar-width: none;
+      font-size: 0.875rem;
+      font-weight: 400;
+      line-height: 1.25rem;
+    }
+
+    .toc p {
+      margin: 0 0 0.5rem;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+
+    .toc ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .toc a {
+      display: block;
+      padding: 0.25rem 0 0.25rem 0.875rem;
+      border-left: 1px solid var(--border);
+      color: var(--text-muted);
+      transition:
+        color 200ms ease-out,
+        border-color 200ms ease-out;
+    }
+
+    .toc li.sub a {
+      padding-left: 1.625rem;
+    }
+
+    .toc a:hover,
+    .toc a[aria-current] {
+      color: var(--text);
+    }
+
+    .toc a[aria-current] {
+      border-left-color: var(--text);
+    }
+
+    .meta {
+      position: sticky;
+      top: var(--nav-height);
+      grid-column: 3;
+      grid-row: 1 / -1;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 1.5rem 2rem 2.5rem 1.5rem;
+      background: none;
+    }
+
+    .meta dd {
+      margin-bottom: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dock,
+    .toc a {
+      transition: opacity 160ms ease-out;
+    }
+
+    :global(html[data-dock]) .dock:not([data-shown], :has(:focus-visible)) {
+      transform: none;
     }
   }
 </style>

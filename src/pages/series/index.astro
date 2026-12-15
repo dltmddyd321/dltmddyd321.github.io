@@ -8,12 +8,11 @@ const outlines = await Promise.all(SERIES_KEYS.map((key) => seriesOutline(key)))
 <BaseLayout
   title="Series"
   description="여러 편으로 이어지는 연재 글 모음. 이승용의 Android 개발 블로그."
-  statusLine={`$ ls ./series  →  ${outlines.length}`}
   withSidebar
 >
   <section class="hero">
-    <p class="kicker mono">&gt; series</p>
-    <h1>Series</h1>
+    <p class="kicker">Series</p>
+    <h1>연재 모아보기</h1>
     <p class="lede muted">한 주제를 여러 편으로 이어 쓴 연재 글입니다.</p>
   </section>
 
@@ -22,11 +21,11 @@ const outlines = await Promise.all(SERIES_KEYS.map((key) => seriesOutline(key)))
       <article class="series-card">
         <a class="title" href={`/series/${outline.key}`}>{outline.title}</a>
         <p class="desc muted">{outline.description}</p>
-        <p class="count mono">글 {outline.parts.length}편</p>
+        <p class="count">글 {outline.parts.length}편</p>
         <ol class="parts">
           {outline.parts.map((part) => (
             <li>
-              <span class="part-no mono">{String(part.order).padStart(2, '0')}</span>
+              <span class="part-no">{String(part.order).padStart(2, '0')}</span>
               <a href={`/posts/${part.slug}`}>{part.title}</a>
             </li>
           ))}
@@ -37,41 +36,28 @@ const outlines = await Promise.all(SERIES_KEYS.map((key) => seriesOutline(key)))
 </BaseLayout>
 
 <style>
-  .hero {
-    padding: 8px 0 28px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 12px;
-  }
 
-  .kicker {
-    color: var(--accent);
-    font-size: 0.8rem;
-    margin: 0 0 12px;
-  }
 
-  h1 {
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    margin: 0 0 12px;
-  }
 
   .lede {
     margin: 0;
   }
 
   .series-card {
-    padding: 24px 0;
-    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--border);
   }
 
   .title {
-    font-size: 1.2rem;
-    font-weight: 800;
     color: var(--text);
+    font-size: 1.5rem;
+    line-height: 1.75rem;
+    letter-spacing: -0.01em;
+    transition: color 150ms ease-out;
   }
 
   .title:hover {
-    color: var(--accent);
-    text-decoration: none;
+    color: var(--text-muted);
   }
 
   .desc {
@@ -80,9 +66,9 @@ const outlines = await Promise.all(SERIES_KEYS.map((key) => seriesOutline(key)))
   }
 
   .count {
-    margin: 0 0 12px;
-    font-size: 0.78rem;
-    color: var(--accent);
+    margin: 0 0 0.75rem;
+    color: var(--text-faint);
+    font-size: 0.875rem;
   }
 
   .parts {
@@ -104,9 +90,12 @@ const outlines = await Promise.all(SERIES_KEYS.map((key) => seriesOutline(key)))
     color: var(--text);
   }
 
+  .parts a {
+    transition: color 150ms ease-out;
+  }
+
   .parts a:hover {
-    color: var(--accent);
-    text-decoration: none;
+    color: var(--text-muted);
   }
 
 

@@ -10,11 +10,10 @@ const REPO = 'dltmddyd321.github.io';
 <BaseLayout
   title="Write"
   description="글쓰기 도구 (관리자 전용)."
-  statusLine="$ git commit -m 'new post'"
   noindex
 >
   <section class="hero">
-    <p class="kicker mono">&gt; write</p>
+    <p class="kicker">Write</p>
     <h1>새 글 작성</h1>
     <p class="muted">
       GitHub Personal Access Token으로 인증한 뒤, 이 저장소의 <code>main</code> 브랜치에 직접 커밋합니다.
@@ -44,18 +43,18 @@ const REPO = 'dltmddyd321.github.io';
       />
       <button type="submit" id="gate-submit">확인</button>
     </form>
-    <p class="status muted mono" id="gate-status" hidden></p>
+    <p class="status muted" id="gate-status" hidden></p>
   </section>
 
   <section id="editor" class="panel" data-kind="post" hidden>
     <div class="editor-topbar">
-      <span class="muted mono" id="whoami"></span>
+      <span class="muted" id="whoami"></span>
       <button type="button" class="linklike" id="logout">로그아웃</button>
     </div>
 
     <div class="kind-row" role="radiogroup" aria-label="작성 종류">
-      <button type="button" class="pill mono kind-btn is-on" data-kind="post">글</button>
-      <button type="button" class="pill mono kind-btn" data-kind="note">메모</button>
+      <button type="button" class="pill kind-btn is-on" data-kind="post">글</button>
+      <button type="button" class="pill kind-btn" data-kind="note">메모</button>
       <span class="muted kind-hint" id="kind-hint">제목·카테고리가 있는 정식 글입니다.</span>
     </div>
 
@@ -66,7 +65,7 @@ const REPO = 'dltmddyd321.github.io';
           <option value="">— 새 글 작성 —</option>
         </select>
       </label>
-      <span class="muted mono" id="load-status"></span>
+      <span class="muted" id="load-status"></span>
     </div>
 
     <div class="fields post-only">
@@ -117,7 +116,7 @@ const REPO = 'dltmddyd321.github.io';
       </label>
     </div>
 
-    <div class="toolbar mono post-only" role="toolbar" aria-label="서식">
+    <div class="toolbar post-only" role="toolbar" aria-label="서식">
       <button type="button" data-action="bold" title="굵게"><strong>B</strong></button>
       <button type="button" data-action="h2" title="큰 제목">H2</button>
       <button type="button" data-action="h3" title="중간 제목">H3</button>
@@ -132,13 +131,13 @@ const REPO = 'dltmddyd321.github.io';
       <button type="button" id="link-preview-btn" title="링크 미리보기 카드 삽입">🔗 링크 미리보기</button>
     </div>
 
-    <textarea id="f-body" class="mono" rows="20" placeholder="마크다운으로 본문을 작성하세요…"></textarea>
+    <textarea id="f-body" rows="20" placeholder="마크다운으로 본문을 작성하세요…"></textarea>
 
-    <p class="counter mono muted" id="body-count" aria-live="polite">0자</p>
+    <p class="counter muted" id="body-count" aria-live="polite">0자</p>
 
     <div class="publish-row">
       <button type="button" id="publish" class="primary">발행하기</button>
-      <p class="status muted mono" id="publish-status"></p>
+      <p class="status muted" id="publish-status"></p>
     </div>
   </section>
 </BaseLayout>
@@ -852,27 +851,13 @@ const REPO = 'dltmddyd321.github.io';
 </script>
 
 <style>
-  .hero {
-    padding: 8px 0 28px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 24px;
-  }
 
-  .kicker {
-    color: var(--accent);
-    font-size: 0.8rem;
-    margin: 0 0 12px;
-  }
 
-  h1 {
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    margin: 0 0 10px;
-  }
 
   .panel {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 0;
     padding: 24px;
     margin-bottom: 24px;
   }
@@ -1004,7 +989,7 @@ const REPO = 'dltmddyd321.github.io';
   textarea {
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 0;
     padding: 8px 10px;
     color: var(--text);
     font-family: var(--font-sans);
@@ -1034,7 +1019,7 @@ const REPO = 'dltmddyd321.github.io';
   .toolbar button {
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 0;
     color: var(--text);
     padding: 6px 10px;
     font-size: 0.8rem;
@@ -1081,9 +1066,9 @@ const REPO = 'dltmddyd321.github.io';
     background: var(--accent);
     color: var(--bg);
     border: none;
-    border-radius: 6px;
+    border-radius: 0;
     padding: 10px 20px;
-    font-weight: 700;
+    font-weight: 500;
     cursor: pointer;
   }
 

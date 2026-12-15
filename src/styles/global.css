@@ -6,60 +6,97 @@
   src: url('/fonts/PretendardVariable.woff2') format('woff2-variations');
 }
 
-:root {
-  --bg: #0b0c0a;
-  --surface: #131410;
-  --surface-2: #1a1c16;
-  --border: #2a2c24;
-  --text: #ece9df;
-  --text-muted: #8f9285;
-  --accent: #e0a458;
-  --accent-soft: rgba(224, 164, 88, 0.14);
-  --accent-line: rgba(224, 164, 88, 0.4);
-  /* Sits between --border and --text-muted: a scrollbar has to be findable
-     without competing with the content it sits beside. */
-  --scroll-thumb: #3d4036;
-
-  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
-
-  /* Outer shell. Wide enough that big screens don't feel empty — reading width
-     is capped separately by --prose-max, not by this. */
-  --max-width: 1200px;
-  /* Reading measure. In `ch`, so it tracks font-size and keeps a constant
-     characters-per-line no matter how the root size scales. */
-  --prose-max: 68ch;
-  --gutter: clamp(16px, 3vw, 32px);
-  --sidebar-width: clamp(220px, 22vw, 280px);
+/*
+ * Rotating angle for the conic "beam" border. Registered so it can be
+ * animated — an unregistered custom property only flips between keyframes.
+ */
+@property --beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
 }
 
-* {
+:root {
+  --bg: #fff;
+  --surface: #f7f7f7;
+  --text: #000;
+  --text-body: rgb(0 0 0 / 72%);
+  --text-muted: rgb(0 0 0 / 60%);
+  --text-faint: rgb(0 0 0 / 30%);
+  --border: rgb(0 0 0 / 10%);
+  --hover-fill: rgb(0 0 0 / 8%);
+  --glass-fill: rgb(255 255 255 / 72%);
+  --glass-shadow: 0 4px 16px rgb(0 0 0 / 5%);
+  --cover-ink: 62%;
+  --danger: #d9342b;
+
+  --accent: var(--text);
+  --accent-soft: var(--hover-fill);
+  --accent-line: var(--text-faint);
+  --surface-2: var(--surface);
+  --signal: #e4f222;
+  --signal-ink: #1a1919;
+
+  --beam-1: #e4f222;
+  --beam-2: #7b9ee8;
+  --beam-3: #d9809a;
+  --beam-4: #f0883e;
+  --beam-5: #b78ad0;
+  --beam-6: #6fc7b5;
+
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+
+  --shell-max: 90rem;
+  --max-width: 72rem;
+  --prose-max: 45rem;
+  --gutter: 1.125rem;
+  --nav-height: 4rem;
+  --rail-width: 15.75rem;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000;
+    --surface: #101010;
+    --text: #fff;
+    --text-body: rgb(255 255 255 / 72%);
+    --text-muted: rgb(255 255 255 / 60%);
+    --text-faint: rgb(255 255 255 / 30%);
+    --border: rgb(255 255 255 / 10%);
+    --hover-fill: rgb(255 255 255 / 8%);
+    --glass-fill: rgb(17 17 17 / 72%);
+    --glass-shadow: 0 8px 32px rgb(0 0 0 / 55%);
+    --cover-ink: 100%;
+    --danger: #ff6b5f;
+    color-scheme: dark;
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-/*
- * The UA stylesheet's `[hidden] { display: none }` loses to any author rule
- * that sets `display` (e.g. `label { display: flex }`), which silently breaks
- * every `element.hidden = true`. Restate it with enough weight to win.
- */
 [hidden] {
   display: none !important;
 }
 
-/*
- * Scrollbars. The browser default is a pale slab that reads as a rendering
- * fault on a dark page — most visibly under the home page's note strip. Themed
- * once here so every scroll container matches: the note strip, code blocks,
- * tables, and the post page's table-of-contents rail.
- *
- * Two mechanisms are needed. `scrollbar-color`/`scrollbar-width` are the
- * standard properties (Firefox, Chrome 121+) and inherit, so declaring them on
- * :root covers every descendant. WebKit ignores those and needs its own
- * pseudo-elements, which don't inherit — hence the universal selector.
- */
 :root {
   scrollbar-width: thin;
-  scrollbar-color: var(--scroll-thumb) transparent;
+  scrollbar-color: var(--text-faint) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -67,87 +104,64 @@
   height: 8px;
 }
 
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-*::-webkit-scrollbar-thumb {
-  background: var(--scroll-thumb);
-  border-radius: 999px;
-  /* Inset via a transparent border so the thumb reads as a slim rail rather
-     than filling the gutter edge to edge. */
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-line);
-  background-clip: padding-box;
-}
-
+*::-webkit-scrollbar-track,
 *::-webkit-scrollbar-corner {
   background: transparent;
 }
 
-/* Fluid root size: every rem/ch value scales with it, so line length in
-   characters stays put while the layout breathes on larger displays. */
-html {
-  font-size: clamp(15.5px, 15px + 0.2vw, 18px);
+*::-webkit-scrollbar-thumb {
+  background: var(--text-faint);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
-/* Anchor jumps (the post table of contents) glide rather than teleport, so
-   the reader keeps their bearings — unless they've asked for less motion. */
+html {
+  font-size: 16px;
+  background-color: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 }
 
-html,
 body {
   margin: 0;
-  padding: 0;
-}
-
-body {
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-weight: 400;
-  line-height: 1.7;
-  background-image:
-    linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: center top;
-  background-attachment: fixed;
-  background-color: var(--bg);
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(ellipse at top, rgba(11, 12, 10, 0) 0%, var(--bg) 70%);
-  pointer-events: none;
-  z-index: 0;
+  font-size: 0.9375rem;
+  font-weight: 300;
+  line-height: 1.25rem;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-family: var(--font-sans);
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -0.01em;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+strong,
+b {
+  font-weight: 500;
+  color: var(--text);
 }
 
 a {
-  color: var(--accent);
+  color: inherit;
   text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
 }
 
 code,
@@ -157,37 +171,72 @@ kbd {
 }
 
 pre {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px;
+  max-width: 100%;
+  margin: 0;
+  padding: 1.25rem;
   overflow-x: auto;
-  font-size: 0.85rem;
-  line-height: 1.6;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  border-radius: 0;
 }
 
 :not(pre) > code {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 0.1em 0.4em;
-  font-size: 0.85em;
-  color: var(--accent);
+  padding: 0.0625rem 0.25rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.875em;
+  font-weight: 400;
+}
+
+/*
+ * Shiki emits both themes as CSS variables on each token (dual-theme mode in
+ * astro.config). Background is left to `pre` so code blocks sit on the same
+ * surface as every other inset panel.
+ */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light) !important;
+  background-color: transparent !important;
+}
+
+.astro-code {
+  background-color: var(--surface) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .astro-code,
+  .astro-code span {
+    color: var(--shiki-dark) !important;
+  }
 }
 
 .wrap {
+  max-width: var(--shell-max);
+  margin: 0 auto;
+}
+
+.container {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 var(--gutter);
-  position: relative;
-  z-index: 1;
+  padding: 2rem var(--gutter) 6rem;
 }
 
-.mono {
-  font-family: var(--font-mono);
+@media (min-width: 64rem) {
+  .container {
+    padding: 3rem 1rem 8rem;
+  }
 }
 
-/* Available to assistive tech and crawlers, invisible on screen. */
+.muted {
+  color: var(--text-muted);
+}
+
+.faint {
+  color: var(--text-faint);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -200,273 +249,461 @@ pre {
   border: 0;
 }
 
+/* Page heading shared by every list page: small label, then the title. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    margin-bottom: 3rem;
+  }
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 2.25rem;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+}
+
+.section-title {
+  margin: 3rem 0 2rem;
+  font-size: 2rem;
+  line-height: 2.25rem;
+}
+
+@media (min-width: 64rem) {
+  .section-title {
+    margin: 5rem 0 3rem;
+  }
+}
+
+/* Category / series label: plain text, the way a byline reads. */
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  padding: 3px 10px;
-  text-transform: lowercase;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+}
+
+a.chip:hover {
+  color: var(--text-muted);
 }
 
 /*
- * Shared control for every outline pill-shaped button/link on the site
- * (header search/write links, post-page edit/delete/share). A fixed height
- * instead of relying on padding alone is what keeps <a> and <button> pills
- * the same size — the two elements have different intrinsic line box and
- * UA default sizing, so padding-only alignment drifts between them.
+ * Every pill-shaped control. A fixed height keeps <a> and <button> pills the
+ * same size; their intrinsic line boxes differ, so padding alone drifts.
  */
 .pill {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 14px;
+  gap: 0.375rem;
+  height: 2rem;
+  padding: 0 0.875rem;
   appearance: none;
   background: transparent;
   border: 1px solid var(--border);
   border-radius: 999px;
   color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 400;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   text-decoration: none;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    transform 150ms ease-out;
 }
 
 .pill:hover {
-  border-color: var(--accent-line);
-  color: var(--accent);
-  text-decoration: none;
+  background-color: var(--hover-fill);
+  color: var(--text);
 }
 
-.muted {
+.pill:active {
+  transform: scale(0.96);
+}
+
+.pill-solid {
+  border-color: transparent;
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+.pill-solid:hover {
+  background-color: var(--text);
+  color: var(--bg);
+  opacity: 0.85;
+}
+
+.pill-signal {
+  border-color: transparent;
+  background-color: var(--signal);
+  color: var(--signal-ink);
+}
+
+.pill-signal:hover {
+  background-color: #d6e41f;
+  color: var(--signal-ink);
+}
+
+/* Round icon button — the share dock and code-copy controls. */
+.icon-btn {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
   color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.icon-btn:hover {
+  background-color: var(--hover-fill);
+  color: var(--text);
+}
+
+.icon-btn:active {
+  transform: scale(0.96);
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 
 /*
- * Crop-mark corner brackets — printer's registration marks, offset outside
- * the box so the frame reads as a plate being positioned rather than another
- * rounded card. Applied to callout boxes (pull quotes, the AI Preview banner);
- * the host element supplies its own border and needs `position: relative`.
+ * A 1px border that a bright arc travels around. The host needs a radius and
+ * `position: relative`; the arc is masked down to the border ring.
  */
-.bracketed {
+.beam-border {
   position: relative;
 }
 
-.bracketed::before,
-.bracketed::after {
+.beam-border::before {
   content: '';
   position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: var(--accent);
-  border-style: solid;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--beam-angle), transparent 0 70%, var(--text-muted) 88%, transparent);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: beam-spin 10s linear infinite;
   pointer-events: none;
 }
 
-.bracketed::before {
-  top: -5px;
-  left: -5px;
-  border-width: 1px 0 0 1px;
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
 }
 
-.bracketed::after {
-  right: -5px;
-  bottom: -5px;
-  border-width: 0 1px 1px 0;
+/* Long-form prose. Shared by posts, notes and the about-style pages. */
+.prose {
+  color: var(--text-body);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
 }
 
-/* Pull quotes get the same crop-mark treatment. They come from markdown, so
-   the brackets are attached here by element rather than via `.bracketed`. */
-blockquote {
-  position: relative;
-  margin: 28px 0;
-  padding: 18px 22px;
-  border: 1px solid var(--accent-line);
+.prose > * {
+  margin: 0;
+}
+
+.prose > * + * {
+  margin-top: 1rem;
+}
+
+.prose > :is(h2, h3, h4) {
+  margin-top: 2.5rem;
+  color: var(--text);
+  scroll-margin-top: 6rem;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose h2 {
+  font-size: 1.5rem;
+  line-height: 1.75rem;
+}
+
+.prose h3 {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+}
+
+.prose h4 {
+  font-size: 0.9375rem;
+}
+
+.prose a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--text-faint);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 150ms ease-out;
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25rem;
+}
+
+.prose li + li,
+.prose li > :is(ul, ol) {
+  margin-top: 0.25rem;
+}
+
+.prose li > p {
+  margin: 0;
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--text);
+  color: var(--text);
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
+.prose blockquote > * {
+  margin: 0;
+}
+
+.prose blockquote > * + * {
+  margin-top: 0.75rem;
+}
+
+.prose hr {
+  height: 2.5rem;
+  margin-block: 0;
+  border: 0;
+}
+
+.prose img,
+.prose video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background-color: var(--surface);
+}
+
+.prose table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.prose th,
+.prose td {
+  padding: 0.5rem 1.5rem 0.5rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
   color: var(--text-muted);
-  font-style: italic;
+  font-weight: 300;
+  white-space: nowrap;
 }
 
-blockquote::before,
-blockquote::after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: var(--accent);
-  border-style: solid;
-  pointer-events: none;
+.prose td {
+  border-top: 1px solid var(--border);
 }
 
-blockquote::before {
-  top: -5px;
-  left: -5px;
-  border-width: 1px 0 0 1px;
-}
-
-blockquote::after {
-  right: -5px;
-  bottom: -5px;
-  border-width: 0 1px 1px 0;
-}
-
-/*
- * Both prose contexts set their own paragraph rhythm (`.content p` in
- * PostLayout, `.note-content p` in NoteBlock), and those selectors carry a
- * scoped attribute — enough specificity to beat this reset. Without the
- * override the trailing margin stacks on the padding below, so a one-line
- * quote rendered in a box nearly twice as tall as it needed. Forced here
- * rather than repeated inside each prose context.
- */
-blockquote > :first-child {
-  margin-top: 0 !important;
-}
-
-blockquote > :last-child {
-  margin-bottom: 0 !important;
-}
-
-/*
- * 접이식 블록. 문제와 답을 나눠 "먼저 떠올려 보고 펼치는" 글에서 쓴다.
- * 마크다운에서 <details> 를 직접 쓰므로 클래스 대신 요소에 건다 — blockquote 와 같은 방식.
- * 기본 삼각형은 브라우저마다 모양이 달라 숨기고 같은 표식을 직접 그린다.
- */
-details {
-  margin: 14px 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+.prose details {
+  padding: 1.25rem;
   background: var(--surface);
 }
 
-details > summary {
+.prose details > * + * {
+  margin-top: 1rem;
+}
+
+.prose details > summary {
+  color: var(--text);
+  font-weight: 400;
   cursor: pointer;
-  padding: 12px 16px;
-  font-weight: 600;
-  list-style: none;
 }
 
-details > summary::-webkit-details-marker {
-  display: none;
+.prose figcaption {
+  margin-top: 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 
-details > summary::before {
-  content: '▸';
-  display: inline-block;
-  margin-right: 8px;
-  color: var(--accent);
-}
-
-details[open] > summary::before {
-  transform: rotate(90deg);
-}
-
-details[open] > summary {
-  border-bottom: 1px solid var(--border);
-}
-
-details > :not(summary) {
-  padding-inline: 16px;
-}
-
-details > :last-child {
-  padding-bottom: 4px;
-}
-
-hr {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 32px 0;
-}
-
-img,
-video {
-  max-width: 100%;
-  height: auto;
-  border-radius: 8px;
-}
-
-/* Phone screen recordings are tall; at full column width they push the text
-   several screens away, so cap them near a real phone width and center. */
+/* Phone recordings are tall; cap them near a real phone width. */
 .phone-capture {
   max-width: 300px;
-  margin: 24px auto;
+  margin-inline: auto !important;
   text-align: center;
 }
 
 .phone-capture video {
   display: block;
   width: 100%;
-  border: 1px solid var(--border);
 }
 
-.phone-capture figcaption {
-  margin-top: 8px;
-  font-size: 0.85em;
-  color: var(--text-muted);
+/*
+ * Scroll-in reveal. Hidden only once the script has marked the document, so
+ * the content stays visible without JavaScript or with reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-reveal]
+    :is([data-reveal-item], .prose > :is(pre, table, figure, .mermaid, .phone-capture), .prose > p:has(> img)):not(
+      [data-seen]
+    ) {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+
+  :is([data-reveal-item], .prose > *)[data-seen] {
+    animation: reveal-in 480ms var(--ease-out) backwards;
+    animation-delay: calc(var(--reveal-step, 0) * 70ms);
+  }
 }
 
-/* Wide content can't be reflowed, so let it scroll inside its own box rather
-   than pushing the page sideways. */
-pre {
-  max-width: 100%;
-  overflow-x: auto;
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
 }
 
-/* Markdown tables ship as bare <table> with no wrapper div, so the scroll
-   container has to be the table itself — `display: block` keeps the outer
-   element scrollable while thead/tr/td keep their table-display children,
-   so column layout inside is unaffected. */
-table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1.6em 0;
-  font-size: 0.92em;
+@media (prefers-reduced-motion: reduce) {
+  .beam-border::before {
+    display: none;
+  }
+
+  .pill,
+  .icon-btn {
+    transition: none;
+  }
+
+  .pill:active,
+  .icon-btn:active {
+    transform: none;
+  }
 }
 
-th,
-td {
-  border: 1px solid var(--border);
-  padding: 10px 14px;
-  text-align: left;
-  vertical-align: top;
-  line-height: 1.6;
+/* Post card grid: one column, two from tablet, three on desktop. */
+.card-grid {
+  display: grid;
+  gap: 2rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Matches the .side-label / .ai-preview-tag treatment used elsewhere for
-   small caption-like text, so header rows read as one system with the rest
-   of the post chrome. */
-thead th {
-  background: var(--surface-2);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent);
-  white-space: nowrap;
+@media (min-width: 48rem) {
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 3.5rem;
+  }
 }
 
-tbody tr:nth-child(even) {
+@media (min-width: 64rem) {
+  .card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5rem 2rem;
+  }
+}
+
+.pill[aria-pressed='true'] {
+  border-color: transparent;
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+.pill[aria-pressed='true'] .muted {
+  color: inherit;
+  opacity: 0.6;
+}
+
+/* Text input on an inset surface: archive filter and site search. */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
   background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  transition: box-shadow 150ms ease-out;
 }
 
-/* Long unbroken strings (URLs, identifiers) shouldn't force horizontal scroll. */
-p,
-li,
-h1,
-h2,
-h3 {
-  overflow-wrap: break-word;
+.field:focus-within {
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+
+.field svg {
+  flex-shrink: 0;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.field input::placeholder {
+  color: var(--text-faint);
 }

@@ -1,0 +1,205 @@
+---
+import { categoryLabel } from '../lib/categories';
+
+interface Props {
+  slug: string;
+  category: string;
+  tags?: string[];
+  /** Hover zoom only applies when the cover sits inside a link. */
+  interactive?: boolean;
+}
+
+const { slug, category, tags = [], interactive = true } = Astro.props;
+
+const BEAMS = ['--beam-1', '--beam-2', '--beam-3', '--beam-4', '--beam-5', '--beam-6'];
+const MAX_LANES = 5;
+const LABEL_UNITS = 13;
+
+const seed = [...slug].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7);
+const beam = (index: number) => `var(${BEAMS[(seed + index) % BEAMS.length]})`;
+
+const isWide = (char: string) => /[ᄀ-ᇿ぀-ヿ㄰-㆏一-鿿가-힯]/.test(char);
+const units = (text: string) => [...text].reduce((sum, char) => sum + (isWide(char) ? 1 : 0.58), 0);
+
+function fit(text: string): string {
+  let out = '';
+  for (const char of text) {
+    if (units(out + char) > LABEL_UNITS) return `${out}…`;
+    out += char;
+  }
+  return out;
+}
+
+const source = categoryLabel(category);
+const sourceSize = 30;
+const sourceX = 36;
+const startX = sourceX + units(source) * sourceSize + 18;
+const endX = 742;
+const centerY = 200;
+
+const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
+  const spread = all.length === 1 ? 0 : 240 / (all.length - 1);
+  const y = all.length === 1 ? centerY : 80 + spread * index;
+  const bend = startX + (endX - startX) * 0.5;
+  return {
+    label: fit(tag),
+    y,
+    path: `M${startX} ${centerY} C${bend} ${centerY} ${bend} ${y} ${endX} ${y}`,
+    color: beam(index + 1),
+  };
+});
+---
+
+<div class:list={['cover', { interactive }]} data-cover aria-hidden="true">
+  <div class="drift">
+    <svg class="art" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet">
+      {lanes.map((lane, index) => (
+        <g style={`--beam:${lane.color};--lane:${index}`}>
+          <path class="lane" d={lane.path} />
+          <path class="pulse" d={lane.path} pathLength="100" />
+          <circle class="node" cx={endX} cy={lane.y} r="3.5" />
+          <text class="label" x={endX + 14} y={lane.y}>{lane.label}</text>
+        </g>
+      ))}
+      <g style={`--beam:${beam(0)}`}>
+        <circle class="node" cx={startX - 8} cy={centerY} r="4" />
+        <text class="label source" x={sourceX} y={centerY}>{source}</text>
+      </g>
+    </svg>
+  </div>
+  <div class="light"></div>
+</div>
+
+<style>
+  .cover {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--surface);
+  }
+
+  .drift,
+  .light {
+    position: absolute;
+    inset: 0;
+  }
+
+  .art {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2.5;
+    transform: translateY(-50%);
+    overflow: visible;
+    font-family: var(--font-sans);
+  }
+
+  .label {
+    fill: color-mix(in srgb, var(--beam) var(--cover-ink), #000);
+    font-size: 21px;
+    font-weight: 400;
+    dominant-baseline: central;
+  }
+
+  .label.source {
+    font-size: 30px;
+    font-weight: 500;
+  }
+
+  .node {
+    fill: color-mix(in srgb, var(--beam) var(--cover-ink), #000);
+  }
+
+  .lane,
+  .pulse {
+    fill: none;
+    stroke: color-mix(in srgb, var(--beam) var(--cover-ink), #000);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .lane {
+    opacity: 0.35;
+  }
+
+  .pulse {
+    stroke-width: 2;
+    stroke-dasharray: 6 94;
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+
+  .light {
+    inset: -20%;
+    opacity: 0;
+    mix-blend-mode: soft-light;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgb(255 255 255 / 70%) 42%,
+      rgb(192 218 244 / 45%) 54%,
+      transparent 74%
+    );
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .art {
+      translate: calc(var(--pointer-x, 0) * -1.5%) calc(var(--pointer-y, 0) * -1.5%);
+      transition:
+        scale 0.38s var(--ease-out),
+        translate 0.6s var(--ease-out);
+    }
+
+    :global(a:hover) .interactive .art,
+    .interactive:hover .art {
+      scale: 1.035;
+    }
+
+    .drift {
+      animation: cover-drift 24s ease-in-out infinite;
+    }
+
+    .light {
+      animation: cover-light 16s ease-in-out infinite;
+    }
+
+    .pulse {
+      opacity: 1;
+      animation: cover-pulse 3.2s linear infinite;
+      animation-delay: calc(var(--lane, 0) * -0.6s);
+    }
+  }
+
+  @keyframes cover-drift {
+    0%,
+    100% {
+      transform: translate(-1%, 0.6%);
+    }
+    50% {
+      transform: translate(1%, -0.6%);
+    }
+  }
+
+  @keyframes cover-light {
+    0%,
+    100% {
+      transform: translateX(-8%);
+      opacity: 0.08;
+    }
+    50% {
+      transform: translateX(8%);
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes cover-pulse {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

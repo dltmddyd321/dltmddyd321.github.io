@@ -35,11 +35,11 @@ const recentNotes = await Promise.all(
 ---
 
 <aside class="sidebar" data-pagefind-ignore>
-  <section class="card profile">
+  <section class="profile">
     <img class="avatar" src="/myprofile.png" alt="이승용 프로필 사진" width="64" height="64" />
     <div class="who">
       <p class="name">LeeSeungYong</p>
-      <p class="role mono">Android Developer</p>
+      <p class="role">Android Developer</p>
     </div>
     <p class="bio muted">
       경험하고, 만들고, 생각한 것을 공유합니다.
@@ -48,7 +48,7 @@ const recentNotes = await Promise.all(
 
   {recentNotes.length > 0 && (
     <section class="block">
-      <h2 class="block-title mono">Notes</h2>
+      <h2 class="block-title">Notes</h2>
       <div class="note-rail">
         {recentNotes.map(({ note, Content }) => (
           <NoteBlock
@@ -62,12 +62,12 @@ const recentNotes = await Promise.all(
           </NoteBlock>
         ))}
       </div>
-      <a class="all-link mono" href="/notes">전체 메모 보기 →</a>
+      <a class="all-link" href="/notes">전체 메모 보기</a>
     </section>
   )}
 
   <section class="block">
-    <h2 class="block-title mono">Tags</h2>
+    <h2 class="block-title">Tags</h2>
     {tags.length === 0 ? (
       <p class="empty muted">아직 태그가 없습니다.</p>
     ) : (
@@ -76,24 +76,24 @@ const recentNotes = await Promise.all(
           {visibleTags.map(([tag, count]) => (
             <li>
               <a class="tag" href={`/tag/${tag}`}>
-                <span class="mono">#{tag}</span><span class="count muted mono">{count}</span>
+                <span>#{tag}</span><span class="count muted">{count}</span>
               </a>
             </li>
           ))}
           {hiddenTags.map(([tag, count]) => (
             <li class="extra" hidden>
               <a class="tag" href={`/tag/${tag}`}>
-                <span class="mono">#{tag}</span><span class="count muted mono">{count}</span>
+                <span>#{tag}</span><span class="count muted">{count}</span>
               </a>
             </li>
           ))}
         </ul>
         {hiddenTags.length > 0 && (
-          <button class="more mono" id="tag-more" type="button" aria-expanded="false">
+          <button class="more" id="tag-more" type="button" aria-expanded="false">
             더보기 <span class="muted">+{hiddenTags.length}</span>
           </button>
         )}
-        <a class="all-link mono" href="/tags">전체 태그 보기 →</a>
+        <a class="all-link" href="/tags">전체 태그 보기</a>
       </>
     )}
   </section>
@@ -101,25 +101,25 @@ const recentNotes = await Promise.all(
 
   {GOATCOUNTER_CODE !== 'CHANGE_ME' && (
     <section class="block" id="visitors" data-code={GOATCOUNTER_CODE} hidden>
-      <h2 class="block-title mono">Visitors</h2>
+      <h2 class="block-title">Visitors</h2>
       <dl class="visitor-stats">
         <div>
           <dt class="muted">Today</dt>
-          <dd class="mono count-big" data-visitor="today">-</dd>
+          <dd class="count-big" data-visitor="today">-</dd>
         </div>
         <div>
           <dt class="muted">Total</dt>
-          <dd class="mono count-big" data-visitor="total">-</dd>
+          <dd class="count-big" data-visitor="total">-</dd>
         </div>
       </dl>
     </section>
   )}
 
   <section class="block">
-    <h2 class="block-title mono">Archive</h2>
+    <h2 class="block-title">Archive</h2>
     <a class="archive-link" href="/archives">
-      <span class="mono count-big">{archiveCount}</span>
-      <span class="muted">외부 글 (Tistory · KeyFlow) →</span>
+      <span class="count-big">{archiveCount}</span>
+      <span class="muted">외부 글 (Tistory · KeyFlow)</span>
     </a>
   </section>
 </aside>
@@ -165,34 +165,28 @@ const recentNotes = await Promise.all(
   .sidebar {
     display: flex;
     flex-direction: column;
-    gap: 28px;
-    font-size: 0.85rem;
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px;
+    gap: 2.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
 
   .profile {
     display: grid;
-    grid-template-columns: 64px 1fr;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
     grid-template-areas:
       'avatar who'
       'bio bio';
-    gap: 12px;
+    gap: 0.75rem;
     align-items: center;
   }
 
   .avatar {
     grid-area: avatar;
-    width: 64px;
-    height: 64px;
+    width: 2.5rem;
+    height: 2.5rem;
     border-radius: 50%;
     object-fit: cover;
-    border: 1px solid var(--border);
+    background: var(--border);
   }
 
   .who {
@@ -201,131 +195,118 @@ const recentNotes = await Promise.all(
 
   .name {
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 800;
+    font-weight: 400;
   }
 
   .role {
-    margin: 2px 0 0;
-    font-size: 0.72rem;
-    color: var(--accent);
+    margin: 0;
+    color: var(--text-muted);
   }
 
   .bio {
     grid-area: bio;
     margin: 0;
-    font-size: 0.82rem;
-    line-height: 1.6;
   }
 
   .block-title {
-    margin: 0 0 12px;
-    font-size: 0.72rem;
-    font-weight: 400;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    margin: 0 0 0.75rem;
     color: var(--text-muted);
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
+    font-size: 0.875rem;
+    font-weight: 300;
+    letter-spacing: 0;
   }
 
   .tag-list {
-    list-style: none;
+    display: flex;
+    flex-direction: column;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    list-style: none;
   }
 
   .tag {
-    display: inline-flex;
+    display: flex;
     align-items: baseline;
-    gap: 5px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 0.76rem;
-    color: var(--text);
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0 0.25rem 0.875rem;
+    border-left: 1px solid var(--border);
+    color: var(--text-muted);
+    transition:
+      color 200ms ease-out,
+      border-color 200ms ease-out;
   }
 
   .tag:hover {
-    border-color: var(--accent-line);
-    color: var(--accent);
-    text-decoration: none;
+    border-left-color: var(--text);
+    color: var(--text);
   }
 
   .count {
-    font-size: 0.68rem;
+    color: var(--text-faint);
+    font-size: 0.8125rem;
   }
 
   .more {
-    margin-top: 12px;
-    width: 100%;
-    background: transparent;
-    border: 1px dashed var(--border);
-    border-radius: 8px;
-    padding: 7px 10px;
+    margin-top: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font: inherit;
     cursor: pointer;
   }
 
-  .more:hover {
-    border-color: var(--accent-line);
-    color: var(--accent);
+  .more:hover,
+  .all-link:hover,
+  .archive-link:hover {
+    color: var(--text);
   }
 
   .all-link {
-    display: inline-block;
-    margin-top: 12px;
-    font-size: 0.76rem;
+    display: block;
+    margin-top: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 400;
   }
 
   .archive-link {
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    color: var(--text);
-  }
-
-  .archive-link:hover {
-    text-decoration: none;
-    color: var(--accent);
+    gap: 0.5rem;
+    color: var(--text-muted);
   }
 
   .visitor-stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 0.75rem;
     margin: 0;
   }
 
   .visitor-stats dt {
-    font-size: 0.72rem;
+    color: var(--text-muted);
   }
 
   .visitor-stats dd {
-    margin: 2px 0 0;
+    margin: 0.125rem 0 0;
   }
 
   .count-big {
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--accent);
+    color: var(--text);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.75rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .empty {
     margin: 0;
-    font-size: 0.8rem;
   }
 
   .note-rail {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 0.75rem;
   }
-
-
 </style>

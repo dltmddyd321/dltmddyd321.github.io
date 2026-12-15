@@ -15,125 +15,115 @@
 
 ## Visual direction
 
-**Primary style: Fusion — Editorial x Terminal** ([webstylebook.com](https://webstylebook.com/pages/fusion-editorial-terminal) 레퍼런스)
+**2026-12-15 전면 개편: [Glass News](https://glass.ramp.com/news)의 배치·타이포·모션을 기준으로 다시 짰다.**
+이전의 "Editorial x Terminal"(다크 전용, 격자 배경, 모노 라벨, 앰버 accent, crop-mark 박스)은 걷어냈다.
 
-선택 이유: 이 블로그는 "레퍼런스/매뉴얼처럼 읽히면서 기술적 질감이 있는" 콘텐츠(코드, 구현
-로그, 기술 노트)가 핵심이라 정확히 이 스타일의 `bestFor`(technical docs, dev logs)와 일치한다.
-일반 SaaS 랜딩이나 포트폴리오형 미니멀 스타일은 콘텐츠 아카이브 용도에 맞지 않아 제외했다.
+방향은 흰 바탕에 검정 잉크 한 색이다. 계층은 색이 아니라 잉크 농도(100/72/60/30%)와 1px 선으로 나눈다.
+카드와 패널은 모서리를 깎지 않고 `--surface` 면 하나로만 구분한다. 둥근 모서리는 pill 컨트롤과 떠 있는 요소(공유 바, 토스트)에만 쓴다.
+강조색은 형광 라임 `--signal`(#e4f222) 하나이며, AI Preview 점·검색 하이라이트·새로고침 버튼처럼 "지금 봐야 하는 것"에만 쓴다.
 
-**Secondary accent: 없음.** 카테고리를 색상이 아니라 라벨(칩)로 구분하므로 별도 보조
-스타일 없이 accent 1색(amber)만 사용한다.
+참고 사이트에서 가져오지 않은 것:
+- 서체 Lausanne(상용 폰트) — Pretendard로 대체
+- 커버 아트 이미지 — 같은 구조의 생성형 SVG 커버(`Cover.astro`)를 직접 만들었다
 
 ## Typography
 
-원래 스타일 레퍼런스는 "세리프 헤드라인 + 모노스페이스 라벨 + 가독성 있는 산세리프 본문"이다.
-그러나 한국어 콘텐츠 비중이 100%인 이 블로그에 서구 세리프(Georgia/Palatino류)를 적용하면
-한글은 시스템 세리프(바탕체 계열)로 폴백되어 "궁서체"처럼 예스럽고 전통 문서 같은 인상을
-준다 — 에디토리얼이 아니라 옛스러움으로 읽힌다. 이는 실제 렌더링 확인 후 수정한 사항이다.
+- `--font-sans`: Pretendard Variable 자체 호스팅. 굵기는 본문·메타 300, 제목·라벨 400, `strong` 500만 쓴다. 굵은 헤드라인(700~800)은 쓰지 않는다.
+- `--font-mono`: 코드 전용. 내비·메타·날짜에 쓰던 모노 라벨은 없앴다(`.mono` 클래스 삭제).
+- 루트 16px 고정, `body` 0.9375rem(15px) / line-height 1.25rem. 산문(`.prose`)만 line-height 1.6.
+- 한글은 `word-break: keep-all`. 이게 없으면 "있었습니/다"처럼 어절 중간에서 끊긴다.
 
-**결정: 세리프 헤드라인 대신 자체 호스팅한 Pretendard Variable을 전체 서체로 쓰고, "에디토리얼
-헤비함"은 서체 모양이 아니라 폰트 굵기(weight)로 표현한다.**
-
-- `--font-sans`: `'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif` — 헤드라인(weight 800)과 본문(weight 400) 공용
-- `--font-mono`: `ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace` — 터미널풍 상태줄, 메타 정보(날짜/카테고리), 코드
-- 폰트 파일은 `public/fonts/PretendardVariable.woff2` 1개(가변 폰트, weight 45–920 커버)로 자체 호스팅 — 외부 CDN 요청 없음
+| 용도 | 크기 / 행간 |
+| --- | --- |
+| 페이지 제목(`.hero h1`, 섹션 제목) | 2rem / 2.25rem, letter-spacing -0.01em |
+| 대표 글 제목 | 2.25rem → 64rem 이상 3rem |
+| 글 제목(h1) | 2.25rem → 48rem 이상 3rem |
+| 본문 h2 / h3 | 1.5rem / 1.25rem |
+| 목록 행 제목 | 1.25rem |
+| 카드 제목 | 0.9375rem, 2줄 clamp |
+| 메타·내비·라벨 | 0.875rem |
+| 코드 | 0.8125rem / 1.25rem |
 
 ## Color tokens
 
-| Token | Value | 용도 |
-| --- | --- | --- |
-| `--bg` | `#0b0c0a` | 페이지 배경 |
-| `--surface` | `#131410` | 카드/패널 |
-| `--surface-2` | `#1a1c16` | 인라인 코드 배경 |
-| `--border` | `#2a2c24` | 구분선, 카드 테두리, 배경 격자 |
-| `--text` | `#ece9df` | 본문 텍스트 |
-| `--text-muted` | `#8f9285` | 보조 텍스트, 메타 |
-| `--accent` | `#e0a458` | 링크, 칩, 강조 |
+`prefers-color-scheme`를 따라 라이트/다크가 자동 전환된다. 토글은 없다.
 
-**대비 검증(WCAG AA, 본문 텍스트 ≥4.5:1 기준):**
+| Token | Light | Dark | 용도 |
+| --- | --- | --- | --- |
+| `--bg` | `#fff` | `#000` | 페이지 |
+| `--surface` | `#f7f7f7` | `#101010` | 카드·코드·패널 면 |
+| `--text` | `#000` | `#fff` | 제목, 링크 |
+| `--text-body` | 잉크 72% | 잉크 72% | 산문 본문 |
+| `--text-muted` | 잉크 60% | 잉크 60% | 메타, 보조 |
+| `--text-faint` | 잉크 30% | 잉크 30% | 태그, 구분점 |
+| `--border` | 잉크 10% | 잉크 10% | 1px 선 |
+| `--signal` | `#e4f222` | 같음 | 단일 강조 |
+| `--beam-1…6` | 라임·블루·핑크·오렌지·퍼플·민트 | 같음 | 커버 라벨/선 |
 
-| 조합 | 대비율 | 결과 |
-| --- | --- | --- |
-| text / bg | 16.14 | PASS |
-| text-muted / bg | 6.18 | PASS |
-| accent / bg | 8.98 | PASS |
-| text / surface | 15.23 | PASS |
-| text-muted / surface | 5.83 | PASS |
+`--accent`, `--accent-soft`, `--accent-line`, `--surface-2`는 예전 이름이다. 본문 HTML을 직접 넣은 글 두 편이 이 이름을 쓰고 있어서, 새 토큰을 가리키는 별칭으로만 남겼다.
 
 ## Layout & spacing
 
-### 반응형 원칙 — 껍데기는 늘리고, 읽는 폭은 고정
-
-가독성 규칙은 **텍스트 한 줄의 길이(measure)** 에 대한 것이지 페이지 전체를 좁히라는 뜻이 아니다.
-처음엔 이 둘을 `--max-width: 960px` 하나로 묶어놔서, 1900px 모니터에서 콘텐츠가 화면의 51%만
-차지하고 좌우로 470px씩 비어 보였다. 그래서 두 값을 분리했다.
-
 | 토큰 | 값 | 역할 |
 | --- | --- | --- |
-| `--max-width` | `1200px` | 바깥 껍데기(헤더·푸터·그리드) |
-| `--prose-max` | `68ch` | 본문 읽는 폭. `ch` 단위라 글자 크기가 변해도 **줄당 글자 수가 고정** |
-| `--gutter` | `clamp(16px, 3vw, 32px)` | 좌우 여백 |
-| `--sidebar-width` | `clamp(220px, 22vw, 280px)` | 사이드바 |
+| `--shell-max` | 90rem | 내비·글 페이지 3단 레이아웃 |
+| `--max-width` | 72rem | 목록 페이지 `.container` |
+| `--prose-max` | 45rem | 본문 폭 (15px 한글 약 47자/줄) |
+| `--rail-width` | 15.75rem | 목차·메타 레일, 목록 사이드바 |
+| `--nav-height` | 4rem | sticky 내비, sticky 레일 기준선 |
+| `--gutter` | 1.125rem → 48rem 이상 1.5rem | 좌우 여백 |
 
-**유동 루트 폰트 크기**: `html { font-size: clamp(15.5px, 15px + 0.2vw, 18px) }`. 모든 `rem`·`ch`
-값이 여기에 연동되므로, 큰 화면에서는 글자와 레이아웃이 함께 커지되 **줄당 글자 수는 그대로**다.
-브레이크포인트마다 폰트를 따로 지정할 필요가 없어진다.
-
-실측 (본문 한글 글자 수/줄 — 목표 35~50자):
-
-| 뷰포트 | 루트 폰트 | 본문 폭 | 한글/줄 |
-| --- | --- | --- | --- |
-| 320px | 15.6px | 288px | 20 (좁은 화면은 불가피) |
-| 768px | 16.5px | 703px | 47 |
-| 1280px | 17.6px | 711px | 45 |
-| 1900px | 18px | 729px | 45 |
-| 2560px | 18px | 729px | 45 |
-
-**스택 브레이크포인트**
-- 목록 페이지 사이드바: 900px 이하 1단
-- 글 페이지 메타 레일: 820px 이하 1단 — 768px(태블릿)에서 2단을 유지하면 본문이 34자/줄까지
-  좁아져 끊겨 읽힌다. 실측하고 720px에서 820px으로 올렸다
-
-**넘침 방지**: `pre`/`table`은 자체 스크롤, 긴 문자열은 `overflow-wrap: break-word`,
-그리드 컬럼은 `minmax(0, …)`로 최소 폭을 풀어 준다 (`1fr`만 쓰면 콘텐츠가 컬럼을 밀어낸다).
-
-### 그 외
-
-- 좌우 padding은 `--gutter`가 처리 (별도 모바일 미디어쿼리 불필요)
-- 섹션 수직 padding 40px, 섹션 간 1px `--border` 구분선 (카드를 겹쳐 쌓지 않음)
-- 카드/패널은 섹션당 1레벨만 사용 — 카드 안에 카드를 넣지 않는다
-- radius: 카드/코드블록 8–14px, 칩(chip)은 999px pill
+- `.container` 여백: 2rem / 6rem, 64rem 이상 3rem / 8rem
+- 카드 그리드(`.card-grid`): 1열 → 48rem 2열(행 간격 3.5rem) → 64rem 3열(5rem × 2rem)
+- 글 페이지: 64rem 이상에서 `[목차 15.75rem][본문 45rem][메타 15.75rem]` 3단 grid이고, 목차와 메타는 `top: 4rem` sticky.
+  모바일에서는 제목 → 커버 → 메타 → 본문 순서로 쌓인다. 메타를 DOM에 한 번만 두려고 grid area 대신 행·열 번호로 배치했다.
+- 넘침 방지: grid 컬럼은 `minmax(0, …)`, `pre`·`table`은 자체 스크롤. 390px에서 10개 페이지 모두 가로 넘침 0을 확인했다.
 
 ## Motion
 
-명시적 모션 시스템 없음. hover 시 밑줄/색상 전환(0.15–0.2s) 정도만 사용하며, 별도의 등장
-애니메이션은 넣지 않았다 — 콘텐츠 우선 블로그에서 모션은 읽기를 방해할 위험이 더 크다고
-판단. `prefers-reduced-motion` 관련 이슈는 애초에 트랜지션이 최소라 별도 대응 불필요.
+전부 `prefers-reduced-motion: reduce`이면 꺼진다.
+
+| 요소 | 동작 | 값 |
+| --- | --- | --- |
+| 커버 hover | 아트 확대 | scale 1.035, 0.38s `cubic-bezier(0.2, 0.7, 0.2, 1)` |
+| 커버 포인터 | 마우스 반대 방향 parallax | ±1.5%, 0.6s |
+| 커버 drift | 천천히 흔들림 | 24s ease-in-out, ±1% / ±0.6% |
+| 커버 light | soft-light 빛 띠가 지나감 | 16s, opacity 0.08 ↔ 0.3 |
+| 커버 pulse | 선 위로 짧은 대시가 흐름 | 3.2s linear, 선마다 0.6s 엇갈림 |
+| 스크롤 reveal | 아래에서 떠오르며 등장 | 480ms, 카드 70ms stagger |
+| 공유 바 | 제목이 화면 밖으로 나가면 등장 | 320ms spring `cubic-bezier(0.34, 1.56, 0.64, 1)` |
+| 배포 토스트 | 회전하는 빛 테두리 | conic-gradient `@property --beam-angle`, 10s |
+| 목차·링크·pill | 색·밑줄 전환 | 150–200ms ease-out, 누르면 scale 0.96 |
+
+reveal은 `<head>`의 inline 스크립트가 `html[data-reveal]`을 붙였을 때만 숨긴다. JS가 없거나 3초 안에 observer가 준비되지 않으면 속성을 떼서 내용이 계속 보이게 한다.
 
 ## Component inventory
 
-- `BaseLayout` — 헤더(로고/nav), 터미널풍 status line, footer, 선택적 사이드바
-- `Sidebar` — 프로필 카드 + 태그 위젯 + 외부 글 아카이브 카운트 (목록 페이지 전용)
-- `ExternalRow` — 홈 피드의 외부 글 한 줄 (날짜 + 출처 + 제목)
-- `PostLayout` — 포스트 헤더 + 사이드바(날짜/카테고리/태그) + 본문 2컬럼 그리드
-- `PostRow` — 목록/카테고리 페이지 공용 글 목록 행
-- 페이지: `/`, `/2`…`/N`(피드), `/posts/[slug]`, `/category/[category]`, `/tag/[tag]`, `/tags`, `/search`,
-  `/about`, `/archives`, `/rss.xml`
+- `BaseLayout` — sticky blur 내비, `.container` / 사이드바 / `article` 세 가지 본문 모드, 푸터, 배포 토스트, reveal·parallax 스크립트
+- `Cover` — 생성형 커버. 왼쪽 카테고리 라벨에서 오른쪽 태그(최대 5개)로 곡선이 갈라진다. 색은 slug 해시로 정해져 글마다 고정된다
+- `FeaturedPost` — 홈 최상단 2단 대표 글 카드
+- `PostCard` — 카드 그리드 항목(카테고리·날짜 / 커버 22:15 / 제목 / 시리즈 / 설명)
+- `PostRow` / `ExternalRow` — `/posts` 피드의 표 형태 행. 위쪽 1px 선만 둔다
+- `PostLayout` — 3단 글 페이지, 코드 복사 버튼, 하단 공유 바(목록·링크 복사·공유·X·맨 위로)
+- `NoteBlock` — surface 패널 메모. 터미널 프롬프트와 깜빡이는 커서는 없앴다
+- `Sidebar` — `/posts`·시리즈 목록 전용. 프로필, 메모, 태그(왼쪽 선 목록), 방문자, 아카이브
+- 공용 클래스(`global.css`): `.hero`, `.kicker`, `.section-title`, `.chip`, `.pill`(`-solid`, `-signal`, `[aria-pressed]`), `.icon-btn`, `.field`, `.card-grid`, `.prose`, `.beam-border`
+
+### 홈 구성
+
+`Win-Dev Log` 제목과 한 줄 소개 → 최신 글 대표 카드 → `Latest posts` 3열 카드 6개 → `Notes` 가로 스트립.
+외부 글은 홈에서 빠지고 `/posts` 피드에만 남는다. 카테고리·태그 페이지도 같은 카드 그리드를 쓴다.
 
 ### 정보 구조 — nav는 계층, 나머지는 사이드바
 
 nav에 카테고리·태그·About이 뒤섞여 있으면 "무엇이 글의 분류인지"가 흐려진다. 그래서 역할을
 분리했다.
 
-홈은 **글 목록만** 보여준다. 원래 큰 헤드라인과 카테고리 나열 문구가 있었으나 목록 진입을
-가로막아 걷어냈다. 대신 `h1`은 `.sr-only`로 남긴다 — `h1` 없는 페이지는 스크린리더 탐색과
-SEO에서 손해라, 화면에서만 감춘다.
-
-**홈 피드는 이 블로그 글 + 외부 글을 날짜순으로 합친다** (`src/pages/[...page].astro`). 두 종류를
+**전체 글 피드(`/posts`)는 이 블로그 글 + 외부 글을 날짜순으로 합친다** (`src/lib/feed.ts`). 두 종류를
 같은 줄로 그리면 뭐가 원본 글인지 흐려지므로 형태를 달리했다.
 
-- 이 블로그 글 → `PostRow`: 큰 제목 + 설명 + 태그
-- 외부 글 → `ExternalRow`: 날짜 + 출처 배지 + 제목 한 줄 + `↗` (muted 톤)
+- 이 블로그 글 → `PostRow`: 날짜 열 + 카테고리 + 제목 + 설명 + 태그
+- 외부 글 → `ExternalRow`: 날짜 + 출처 + 제목 한 줄 + `↗` (muted 톤)
 
 정렬은 `sortKey`(`YYYY-MM-DD`)로 두 날짜 포맷(`Date` / `2026.05.07`)을 맞춰 비교한다.
 
@@ -145,22 +135,20 @@ SEO에서 손해라, 화면에서만 감춘다.
 주의: `getStaticPaths`는 컴포넌트 스코프 밖으로 hoist되므로 프론트매터에 선언한 상수를 참조할 수
 없다 (`PAGE_SIZE`를 함수 안에 둔 이유).
 
-- **헤더 nav** = Posts + 카테고리 6종. 글의 분류 계층만 남긴다. 현재 위치는 accent 밑줄과
-  `aria-current="page"`로 표시한다
-- **사이드바** = 프로필 카드(간단 소개 + About 링크), 태그 위젯, 외부 글 아카이브 카운트.
-  네이버 블로그처럼 본문 옆에 붙어 "훑어보는" 용도
+- **헤더 nav** = Posts + 카테고리 6종, 간격을 두고 Series·Notes, 오른쪽에 검색·GitHub 아이콘.
+  현재 위치는 `aria-current="page"`로 잉크 100%가 된다(나머지는 60%). 좁은 화면에서는 가로 스크롤
+- **사이드바** = 프로필, 최근 메모, 태그 위젯, 외부 글 아카이브 카운트. `/posts`와 시리즈 목록에만 붙는다
 - **푸터** = About / Tags / 외부 글 / Search + 외부 프로필. 사이드바가 없는 읽기 페이지에서도
   이 페이지들에 닿을 수 있어야 해서 넣었다 (nav에서 뺀 뒤 글 페이지가 막다른 길이 되는 걸 발견해
   추가한 것)
 
-**사이드바는 목록 페이지에만** 붙인다(홈, 카테고리, 태그) — `BaseLayout`의 `withSidebar` prop.
-글 페이지는 이미 왼쪽에 메타 레일(날짜/카테고리/태그)이 있어서 사이드바까지 붙이면 960px 안에서
-본문이 지나치게 좁아진다. 롱폼 가독성이 우선이라 읽기 페이지(글, About)는 전체 폭을 유지한다.
+**사이드바는 `/posts`와 시리즈 목록에만** 붙인다 — `BaseLayout`의 `withSidebar` prop.
+홈·카테고리·태그는 카드 그리드가 전체 폭을 쓰고, 글 페이지는 자체 3단 레이아웃(`article` prop)을 쓴다.
 
 **태그 위젯**은 글 수 기준 정렬로 12개까지 보여주고, 넘치면 `더보기 +N` 버튼으로 펼친다
 (`aria-expanded` 토글, 펼치면 라벨이 `접기`로 바뀜). 전체 목록은 `/tags`로 연결한다.
 
-레이아웃은 900px 이하에서 1단으로 스택되고 sticky도 해제된다 — 그 아래로는 2단을 유지하면 양쪽
+레이아웃은 64rem 이하에서 1단으로 스택되고 sticky도 해제된다 — 그 아래로는 2단을 유지하면 양쪽
 다 읽기 어려운 폭이 된다.
 
 ### 카테고리
@@ -295,25 +283,23 @@ URL 형식이 `/ko/@win-dr/post/<slug>`임을 확인한 뒤 5개 전부 200 OK�
 
 ## Responsive rules
 
-- 900px 이하: 목록 페이지 사이드바가 본문 아래로 스택되고 sticky 해제
-- 820px 이하: 글 페이지 메타 레일이 본문 위로 이동(가로 flex-wrap)
-- 720px 이하: `nav` 항목 간격 축소, `about` hero/프로젝트 그리드 1열
+- 48rem(768px): 카드 그리드 2열, 내비·여백 확대, 목록 행에 날짜 열 생김
+- 64rem(1024px): 카드 그리드 3열, 대표 글 2단, 글 페이지 3단(목차·메타 레일), 사이드바 2단
+- 64rem 미만: 글 페이지 목차는 숨기고 메타는 본문 위 surface 패널로 들어간다
 - 모든 그리드는 `auto-fill`/`minmax` 또는 명시적 breakpoint 전환만 사용 — 고정 px 그리드로
   좁은 화면에서 가로 스크롤이 생기지 않도록 함
 
 ## Anti-pattern self-check
 
 - 제네릭 SaaS 랜딩 아님 — 홈은 바로 글 목록
-- 히어로에 스톡 이미지/장식 패널 없음 — 카피(kicker + h1)만, 버튼/CTA 없음
-- 헤드라인 "기록하고, 다시 꺼내 쓰는 개발 노트."는 이 블로그의 실제 목적(재사용을 위한 기록)을
-  말한 문장 — AI 특유의 "감성 조각 + 이탤릭 강조 단어" 캐던스 아님
+- 히어로에 스톡 이미지 없음 — 커버는 글의 카테고리·태그로 그린 생성형 SVG
 - 플레이스홀더/가짜 카피 없음 — About 페이지는 실제 경력·프로젝트·성과 데이터 그대로 이전
 - 중첩 카드 없음 — About의 성과 카드는 섹션당 1레벨
 - 칩은 전부 구체적 정보(카테고리명, 기술 스택명, 날짜)를 담음 — "AI-powered"류 장식 배지 없음
 
 ## Assumptions
 
-- 다크 테마 전용으로 시작 (라이트 토글, accent 컬러 선택 UI는 1차 범위 제외)
+- 라이트/다크는 시스템 설정을 따른다 (수동 토글 없음)
 - 콘텐츠 관리: Markdown 파일 직접 작성, 별도 CMS 없음
 - 배포: GitHub Pages + GitHub Actions (기존 legacy 브랜치 서빙 방식에서 전환)
 - 댓글/다국어/커스텀 도메인은 1차 범위 밖 — 필요 시 후속 논의 (태그, 검색은 구현 완료)

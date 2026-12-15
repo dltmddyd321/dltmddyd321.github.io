@@ -26,12 +26,11 @@ const rendered = await Promise.all(
 <BaseLayout
   title="Notes"
   description={`짧게 남기는 메모 ${notes.length}개. ${SITE.name}`}
-  statusLine={`$ tail -n ${notes.length} ./notes.log`}
   noindex={notes.length === 0}
   withSidebar
 >
   <section class="hero">
-    <p class="kicker mono">&gt; notes</p>
+    <p class="kicker">Notes</p>
     <h1>메모</h1>
   </section>
 
@@ -63,22 +62,8 @@ const rendered = await Promise.all(
 </script>
 
 <style>
-  .hero {
-    padding: 8px 0 28px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 24px;
-  }
 
-  .kicker {
-    color: var(--accent);
-    font-size: 0.8rem;
-    margin: 0 0 12px;
-  }
 
-  h1 {
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    margin: 0 0 10px;
-  }
 
   .note-list {
     display: flex;

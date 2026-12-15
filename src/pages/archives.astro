@@ -32,10 +32,9 @@ const years = [...byYear.keys()].sort((a, b) => b.localeCompare(a));
 <BaseLayout
   title="외부 글 아카이브"
   description={`Tistory ${counts.tistory}편, KeyFlow ${counts.keyflow}편 — 다른 플랫폼에 쓴 글 ${entries.length}편의 색인. 제목으로 검색해 원문으로 바로 이동할 수 있습니다.`}
-  statusLine={`$ find ~/archives -name "*.entry" | wc -l  →  ${entries.length}`}
 >
   <section class="hero">
-    <p class="kicker mono">&gt; external archive</p>
+    <p class="kicker">External archive</p>
     <h1>외부 글 아카이브</h1>
     <p class="muted">
       이 블로그를 만들기 전후로 다른 플랫폼에 쓴 글 {entries.length}편입니다. 옮기지 않고 원문은
@@ -44,19 +43,19 @@ const years = [...byYear.keys()].sort((a, b) => b.localeCompare(a));
   </section>
 
   <div class="controls">
-    <div class="filters mono" role="group" aria-label="출처 필터">
-      <button type="button" class="filter current" data-source="all" aria-pressed="true">
+    <div class="filters" role="group" aria-label="출처 필터">
+      <button type="button" class="filter pill current" data-source="all" aria-pressed="true">
         전체 <span class="muted">{entries.length}</span>
       </button>
       {(Object.keys(SOURCES) as (keyof typeof SOURCES)[]).map((key) => (
-        <button type="button" class="filter" data-source={key} aria-pressed="false">
+        <button type="button" class="filter pill" data-source={key} aria-pressed="false">
           {SOURCES[key].label} <span class="muted">{counts[key]}</span>
         </button>
       ))}
     </div>
 
-    <div class="search-bar mono">
-      <span class="prompt">$ grep -i</span>
+    <div class="search-bar field">
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.4 10.4 14 14" /></svg>
       <input
         type="text"
         id="q"
@@ -71,17 +70,17 @@ const years = [...byYear.keys()].sort((a, b) => b.localeCompare(a));
   <div id="years">
     {years.map((year) => (
       <section class="year-group" data-year={year} data-total={byYear.get(year)!.length}>
-        <h2 class="mono">
+        <h2>
           {year} <span class="muted year-count">· {byYear.get(year)!.length}편</span>
         </h2>
         <ul class="post-list">
           {byYear.get(year)!.map((post) => (
             <li class="post-item" data-title={post.title.toLowerCase()} data-source={post.source}>
               <a href={post.url} target="_blank" rel="noopener">
-                <span class="date mono muted">{post.date}</span>
-                <span class={`src mono src-${post.source}`}>{SOURCES[post.source].label}</span>
+                <span class="date">{post.date}</span>
+                <span class={`src src-${post.source}`}>{SOURCES[post.source].label}</span>
                 <span class="title">{post.title}</span>
-                <span class="go mono muted">↗</span>
+                <span class="go faint" aria-hidden="true">↗</span>
               </a>
             </li>
           ))}
@@ -144,209 +143,92 @@ const years = [...byYear.keys()].sort((a, b) => b.localeCompare(a));
 </script>
 
 <style>
-  .hero {
-    padding: 8px 0 28px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 24px;
-  }
-
-  .kicker {
-    color: var(--accent);
-    font-size: 0.8rem;
-    margin: 0 0 12px;
-  }
-
-  h1 {
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    margin: 0 0 14px;
-  }
-
-  .hero p.muted {
-    max-width: 70ch;
-    font-size: 1rem;
-  }
-
   .controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 0.75rem;
     align-items: center;
-    margin-bottom: 32px;
+    margin-bottom: 3rem;
   }
 
   .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .filter {
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 7px 14px;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    cursor: pointer;
-  }
-
-  .filter:hover {
-    border-color: var(--accent-line);
-    color: var(--accent);
-  }
-
-  .filter.current {
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-    color: var(--accent);
+    gap: 0.375rem;
   }
 
   .search-bar {
     flex: 1;
-    min-width: 240px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 14px;
-  }
-
-  .search-bar .prompt {
-    color: var(--accent);
-    font-size: 0.85rem;
-    flex-shrink: 0;
-  }
-
-  .search-bar input {
-    flex: 1;
-    min-width: 0;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--text);
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-  }
-
-  .search-bar input::placeholder {
-    color: var(--text-muted);
+    min-width: min(100%, 15rem);
   }
 
   .search-bar .count {
-    font-size: 0.78rem;
     flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
   }
 
-  .year-group {
-    margin-bottom: 36px;
+  .year-group + .year-group {
+    margin-top: 3rem;
   }
 
   .year-group h2 {
-    font-size: 1rem;
-    color: var(--text);
-    margin: 0 0 4px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+    line-height: 1.75rem;
   }
 
   .year-count {
-    font-weight: 400;
-    font-size: 0.85rem;
+    font-size: 0.875rem;
+    letter-spacing: 0;
   }
 
   .post-list {
-    list-style: none;
     margin: 0;
     padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--border);
   }
 
   .post-item a {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    padding: 11px 4px;
-    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 6.5rem 4.5rem minmax(0, 1fr) auto;
+    gap: 0.125rem 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border);
     color: var(--text);
-  }
-
-  .post-item:last-child a {
-    border-bottom: none;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    transition: color 150ms ease-out;
   }
 
   .post-item a:hover {
-    text-decoration: none;
-    color: var(--accent);
-  }
-
-  .post-item a:hover .title {
-    text-decoration: underline;
-  }
-
-  .post-item .date {
-    flex-shrink: 0;
-    font-size: 0.78rem;
-    width: 6.5em;
-  }
-
-  .post-item .src {
-    flex-shrink: 0;
-    font-size: 0.68rem;
-    width: 5.5em;
     color: var(--text-muted);
   }
 
-  .post-item .src-keyflow {
-    color: var(--accent);
+  .post-item .date,
+  .post-item .src {
+    color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
   }
 
   .post-item .title {
-    flex: 1;
     min-width: 0;
-    overflow-wrap: break-word;
-    font-size: 0.98rem;
-    line-height: 1.5;
-  }
-
-  .post-item .go {
-    flex-shrink: 0;
-    font-size: 0.8rem;
+    font-size: 0.9375rem;
   }
 
   .no-result {
-    padding: 24px 0;
+    padding: 1.5rem 0;
   }
 
   @media (max-width: 560px) {
-    .search-bar {
-      flex-wrap: wrap;
-    }
-
-    /* flex-basis rather than width:100% — the latter resolves against the
-       padded container and spills by a pixel. */
-    .search-bar .count {
-      flex: 1 0 100%;
-      min-width: 0;
-      order: 3;
-    }
-
     .post-item a {
-      flex-wrap: wrap;
-      gap: 4px 12px;
-    }
-
-    .post-item .date,
-    .post-item .src {
-      width: auto;
+      grid-template-columns: auto minmax(0, 1fr);
     }
 
     .post-item .title {
-      flex: 1 1 100%;
+      grid-column: 1 / -1;
     }
 
-    /* Same as the feed rows: avoid the arrow landing alone on a third line. */
     .post-item .go {
       display: none;
     }

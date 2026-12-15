@@ -85,6 +85,9 @@ export default defineConfig({
   },
   markdown: {
     remarkPlugins: [remarkMermaid],
+    shikiConfig: {
+      themes: { light: 'github-light', dark: 'github-dark' },
+    },
   },
   integrations: [
     buildVersionFile(),

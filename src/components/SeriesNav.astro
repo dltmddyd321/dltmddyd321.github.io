@@ -23,21 +23,21 @@ const next = index >= 0 ? outline.parts[index + 1] : undefined;
 {variant === 'outline' && current && (
   <details class="series-outline" open data-pagefind-ignore>
     <summary>
-      <span class="series-label mono">series</span>
+      <span class="series-label">Series</span>
       <span class="series-name">{outline.title}</span>
-      <span class="series-pos mono">{current.order}편</span>
+      <span class="series-pos">{current.order}편</span>
     </summary>
     <ol class="series-parts">
       {outline.parts.map((part) => (
         <li class:list={{ current: part.slug === currentSlug }}>
-          <span class="part-no mono">{String(part.order).padStart(2, '0')}</span>
+          <span class="part-no">{String(part.order).padStart(2, '0')}</span>
           <a href={`/posts/${part.slug}`} aria-current={part.slug === currentSlug ? 'page' : undefined}>
             {part.title}
           </a>
         </li>
       ))}
     </ol>
-    <a class="series-all mono" href={`/series/${series}`}>시리즈 전체 보기 →</a>
+    <a class="series-all" href={`/series/${series}`}>시리즈 전체 보기 →</a>
   </details>
 )}
 
@@ -45,13 +45,13 @@ const next = index >= 0 ? outline.parts[index + 1] : undefined;
   <nav class="series-pager" aria-label="시리즈 이전·다음 글" data-pagefind-ignore>
     {prev ? (
       <a class="pager-link prev" href={`/posts/${prev.slug}`}>
-        <span class="pager-dir mono">&larr; 이전 편 · {prev.order}편</span>
+        <span class="pager-dir">&larr; 이전 편 · {prev.order}편</span>
         <span class="pager-title">{prev.title}</span>
       </a>
     ) : <span />}
     {next ? (
       <a class="pager-link next" href={`/posts/${next.slug}`}>
-        <span class="pager-dir mono">다음 편 · {next.order}편 &rarr;</span>
+        <span class="pager-dir">다음 편 · {next.order}편 &rarr;</span>
         <span class="pager-title">{next.title}</span>
       </a>
     ) : <span />}
@@ -60,10 +60,8 @@ const next = index >= 0 ? outline.parts[index + 1] : undefined;
 
 <style>
   .series-outline {
-    margin-top: 20px;
+    margin-top: 0;
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
   }
 
   summary {
@@ -92,14 +90,12 @@ const next = index >= 0 ? outline.parts[index + 1] : undefined;
   }
 
   .series-label {
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
+    font-size: 0.875rem;
+    color: var(--text-muted);
   }
 
   .series-name {
-    font-weight: 700;
+    font-weight: 400;
   }
 
   .series-pos {
@@ -142,8 +138,12 @@ const next = index >= 0 ? outline.parts[index + 1] : undefined;
 
   .series-parts li.current .part-no,
   .series-parts li.current a {
-    color: var(--accent);
-    font-weight: 700;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .series-parts a {
+    color: var(--text-muted);
   }
 
 
@@ -172,14 +172,15 @@ const next = index >= 0 ? outline.parts[index + 1] : undefined;
     gap: 6px;
     padding: 14px 18px;
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
     color: var(--text);
   }
 
+  .pager-link {
+    transition: background-color 200ms ease-out;
+  }
+
   .pager-link:hover {
-    border-color: var(--accent-line);
-    text-decoration: none;
+    background: color-mix(in srgb, var(--surface) 100%, var(--text) 4%);
   }
 
   .pager-link.next {
@@ -187,12 +188,12 @@ const next = index >= 0 ? outline.parts[index + 1] : undefined;
   }
 
   .pager-dir {
-    font-size: 0.75rem;
-    color: var(--accent);
+    font-size: 0.875rem;
+    color: var(--text-muted);
   }
 
   .pager-title {
-    font-weight: 700;
+    font-weight: 400;
     line-height: 1.45;
   }
 

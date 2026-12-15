@@ -21,7 +21,6 @@ const searchTitle = `메모 · ${stamp}`;
 <BaseLayout
   title={searchTitle}
   description={`${stamp}에 남긴 메모.`}
-  statusLine={`$ cat ./notes/${note.id}.md`}
   ogType="article"
   publishedDate={note.data.pubDate}
 >
@@ -35,7 +34,7 @@ const searchTitle = `메모 · ${stamp}`;
       <Content />
     </NoteBlock>
 
-    <footer class="note-footer mono" data-pagefind-ignore>
+    <footer class="note-footer" data-pagefind-ignore>
       <a href="/notes">&larr; 메모 목록</a>
     </footer>
   </article>

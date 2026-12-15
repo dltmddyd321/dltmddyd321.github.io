@@ -1,0 +1,119 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Cover from './Cover.astro';
+import { categoryLabel } from '../lib/categories';
+import { displayDate, isoDate } from '../lib/date';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, category, tags } = post.data;
+---
+
+<a class="featured" href={`/posts/${post.id}`} data-reveal-item>
+  <div class="body">
+    <div class="meta">
+      <span>{categoryLabel(category)}</span>
+      <span class="faint" aria-hidden="true">·</span>
+      <time class="muted" datetime={isoDate(pubDate)}>{displayDate(pubDate)}</time>
+    </div>
+    <div class="copy">
+      <h2 class="title">{title}</h2>
+      <p class="desc">{description}</p>
+      <span class="pill pill-solid read">Read more</span>
+    </div>
+  </div>
+  <div class="art">
+    <Cover slug={post.id} category={category} tags={tags} />
+  </div>
+</a>
+
+<style>
+  .featured {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 25rem;
+    overflow: hidden;
+    background-color: var(--surface);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.125rem;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+  }
+
+  .meta time {
+    font-weight: 300;
+  }
+
+  .copy {
+    max-width: 28.5rem;
+  }
+
+  .title {
+    margin: 0;
+    font-size: 2.25rem;
+    line-height: 2.75rem;
+  }
+
+  .desc {
+    display: -webkit-box;
+    margin: 1rem 0 0;
+    overflow: hidden;
+    color: var(--text-muted);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .read {
+    margin-top: 1.125rem;
+    padding: 0 1rem;
+  }
+
+  .art {
+    width: 100%;
+    min-height: 15rem;
+    aspect-ratio: 5 / 2;
+  }
+
+  @media (min-width: 64rem) {
+    .featured {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .body {
+      padding: 2rem;
+    }
+
+    .title {
+      font-size: 3rem;
+      line-height: 3.5rem;
+    }
+
+    .read {
+      position: absolute;
+      right: 2rem;
+      bottom: 2rem;
+      margin: 0;
+    }
+
+    .art {
+      aspect-ratio: auto;
+    }
+  }
+</style>

@@ -1,17 +1,21 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import FeedList from '../components/FeedList.astro';
+import FeaturedPost from '../components/FeaturedPost.astro';
+import PostCard from '../components/PostCard.astro';
 import NoteBlock from '../components/NoteBlock.astro';
 import { SAME_AS, SITE } from '../lib/site';
 import { buildFeed } from '../lib/feed';
 
-/** Enough to show what the blog is about without turning the home page into the feed. */
-const RECENT_ITEMS = 6;
+const RECENT_POSTS = 6;
 const HOME_NOTES = 6;
 
 const feed = await buildFeed();
-const recent = feed.slice(0, RECENT_ITEMS);
+const ownPosts = feed
+  .filter((item): item is Extract<typeof item, { kind: 'post' }> => item.kind === 'post')
+  .map((item) => item.post);
+const [featured, ...rest] = ownPosts;
+const recent = rest.slice(0, RECENT_POSTS);
 
 const allNotes = await getCollection('notes', ({ data }) => !data.draft);
 const notes = await Promise.all(
@@ -23,10 +27,7 @@ const notes = await Promise.all(
 
 // The site root carries the Blog-level structured data. Reuses the feed rather
 // than re-querying: it's already sorted newest-first, just needs externals out.
-const recentPosts = feed
-  .filter((item): item is Extract<typeof item, { kind: 'post' }> => item.kind === 'post')
-  .slice(0, 10)
-  .map((item) => item.post);
+const recentPosts = ownPosts.slice(0, 10);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -53,40 +54,37 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout
-  fullTitle={SITE.name}
-  title=""
-  statusLine="$ tail -f blog.md"
-  jsonLd={jsonLd}
-  withSidebar
->
-  <h1 class="sr-only">{SITE.name}</h1>
+<BaseLayout fullTitle={SITE.name} title="" jsonLd={jsonLd}>
+  <header class="home-head">
+    <h1>{SITE.name}</h1>
+    <p class="muted">Android 개발자 이승용이 경험하고, 만들고, 생각한 것을 기록합니다.</p>
+  </header>
 
-  <section class="home-section">
-    <div class="section-head">
-      <h2 class="section-title mono">Recent</h2>
-      <a class="section-more mono" href="/posts">전체 글 보기 →</a>
-    </div>
-    <FeedList items={recent} />
-  </section>
+  {featured && <FeaturedPost post={featured} />}
+
+  <div class="section-head">
+    <h2 class="section-title">Latest posts</h2>
+    <a class="pill" href="/posts">전체 글 보기</a>
+  </div>
+  <ul class="card-grid">
+    {recent.map((post, index) => <PostCard post={post} step={index % 3} />)}
+  </ul>
 
   {notes.length > 0 && (
-    <section class="home-section">
+    <section>
       <div class="section-head">
-        <h2 class="section-title mono">Notes</h2>
-        <a class="section-more mono" href="/notes">전체 메모 보기 →</a>
+        <h2 class="section-title">Notes</h2>
+        <a class="pill" href="/notes">전체 메모 보기</a>
       </div>
-      {/* Horizontal because a note is a glance — stacking them vertically would
-          make a handful of one-liners as tall as the post list above. */}
       <div class="note-strip">
-        {notes.map(({ note, Content }) => (
-          <div class="note-card">
+        {notes.map(({ note, Content }, index) => (
+          <div class="note-card" data-reveal-item style={`--reveal-step:${index}`}>
             <NoteBlock
               id={`home-${note.id}`}
               pubDate={note.data.pubDate}
               href={`/notes/${note.id}`}
               compact
-              clampLines={4}
+              clampLines={5}
             >
               <Content />
             </NoteBlock>
@@ -98,54 +96,65 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
-  .home-section + .home-section {
-    margin-top: 48px;
+  .home-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .home-head h1 {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 2.25rem;
+  }
+
+  .home-head p {
+    margin: 0;
+    font-size: 0.875rem;
   }
 
   .section-head {
     display: flex;
-    align-items: baseline;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 10px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--border);
+    gap: 1rem;
   }
 
-  .section-title {
-    margin: 0;
-    font-size: 0.76rem;
-    font-weight: 400;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
-  .section-more {
+  .section-head .pill {
     flex-shrink: 0;
-    font-size: 0.76rem;
+    margin-bottom: 2rem;
   }
 
-  /* Scrolls sideways with the cards snapping, so a partly visible card at the
-     edge signals there's more rather than looking clipped. */
   .note-strip {
     display: flex;
-    gap: 12px;
+    gap: 1.5rem;
     overflow-x: auto;
     scroll-snap-type: x proximity;
-    padding-bottom: 6px;
+    padding-bottom: 0.5rem;
   }
 
   .note-card {
-    flex: 0 0 clamp(220px, 46%, 300px);
+    flex: 0 0 clamp(15rem, 30%, 21rem);
     min-width: 0;
     scroll-snap-align: start;
   }
 
-  /* Cards are a peek, so keep every one the same height regardless of length.
-     Safe now that the body is clamped — before, one runaway card stretched
-     every sibling with it. */
+  .note-card :global(.note),
   .note-card :global(.note-screen) {
     height: 100%;
+  }
+
+  @media (min-width: 64rem) {
+    .home-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+    }
+
+    .section-head .pill {
+      margin-bottom: 3rem;
+    }
   }
 </style>

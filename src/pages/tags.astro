@@ -15,10 +15,9 @@ const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeComp
 <BaseLayout
   title="Tags"
   description={`이 블로그의 전체 태그 ${tags.length}개. 주제별로 글을 모아볼 수 있습니다.`}
-  statusLine={`$ ls ./tags | wc -l  →  ${tags.length}`}
 >
   <section class="hero">
-    <p class="kicker mono">&gt; tags</p>
+    <p class="kicker">Tags</p>
     <h1>태그로 모아보기</h1>
   </section>
 
@@ -27,8 +26,8 @@ const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeComp
     {tags.map(([tag, count]) => (
       <li>
         <a class="tag-card" href={`/tag/${tag}`}>
-          <span class="mono">#{tag}</span>
-          <span class="muted mono count">{count}</span>
+          <span>#{tag}</span>
+          <span class="muted count">{count}</span>
         </a>
       </li>
     ))}
@@ -36,52 +35,32 @@ const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeComp
 </BaseLayout>
 
 <style>
-  .hero {
-    padding: 8px 0 36px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 24px;
-  }
-
-  .kicker {
-    color: var(--accent);
-    font-size: 0.8rem;
-    margin: 0 0 12px;
-  }
-
-  h1 {
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    margin: 0;
-  }
-
   .tag-grid {
-    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    column-gap: 2rem;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 10px;
+    list-style: none;
   }
 
   .tag-card {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
+    gap: 0.5rem;
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--border);
     color: var(--text);
-    font-size: 0.9rem;
+    transition: color 150ms ease-out;
   }
 
   .tag-card:hover {
-    border-color: var(--accent-line);
-    color: var(--accent);
-    text-decoration: none;
+    color: var(--text-muted);
   }
 
   .count {
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
   }
 </style>

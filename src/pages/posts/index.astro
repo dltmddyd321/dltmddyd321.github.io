@@ -12,13 +12,12 @@ const hasOwnPosts = page.items.some((item) => item.kind === 'post');
 <BaseLayout
   title="Posts"
   description={`이 블로그와 다른 플랫폼에 쓴 글 전체 ${page.total}편.`}
-  statusLine={`$ ls ./posts ./archives | wc -l  →  ${page.total}  [${page.current}/${page.last}]`}
   withSidebar
 >
   <section class="hero">
-    <p class="kicker mono">&gt; posts</p>
+    <p class="kicker">Posts</p>
     <h1>전체 글</h1>
-    <p class="muted mono count-line">총 {page.total}개의 글</p>
+    <p class="muted count-line">총 {page.total}개의 글</p>
   </section>
 
   <FeedList items={page.items} />
@@ -33,22 +32,8 @@ const hasOwnPosts = page.items.some((item) => item.kind === 'post');
 </BaseLayout>
 
 <style>
-  .hero {
-    padding: 8px 0 28px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 24px;
-  }
 
-  .kicker {
-    color: var(--accent);
-    font-size: 0.8rem;
-    margin: 0 0 12px;
-  }
 
-  h1 {
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    margin: 0 0 10px;
-  }
 
   .count-line {
     margin: 0;
