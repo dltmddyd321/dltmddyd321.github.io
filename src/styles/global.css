@@ -61,7 +61,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg: #000;
     --surface: #101010;
     --text: #fff;
@@ -76,6 +76,22 @@
     --danger: #ff6b5f;
     color-scheme: dark;
   }
+}
+
+:root[data-theme='dark'] {
+  --bg: #000;
+  --surface: #101010;
+  --text: #fff;
+  --text-body: rgb(255 255 255 / 72%);
+  --text-muted: rgb(255 255 255 / 60%);
+  --text-faint: rgb(255 255 255 / 30%);
+  --border: rgb(255 255 255 / 10%);
+  --hover-fill: rgb(255 255 255 / 8%);
+  --glass-fill: rgb(17 17 17 / 72%);
+  --glass-shadow: 0 8px 32px rgb(0 0 0 / 55%);
+  --cover-ink: 100%;
+  --danger: #ff6b5f;
+  color-scheme: dark;
 }
 
 @media (min-width: 48rem) {
@@ -206,10 +222,15 @@ pre {
 }
 
 @media (prefers-color-scheme: dark) {
-  .astro-code,
-  .astro-code span {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span {
     color: var(--shiki-dark) !important;
   }
+}
+
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
 }
 
 .wrap {

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostRow from '../../components/PostRow.astro';
+import { firstImage } from '../../lib/postThumbnail';
 import { SERIES_KEYS, seriesOutline, type SeriesKey } from '../../lib/series';
 
 export async function getStaticPaths() {
@@ -36,6 +37,7 @@ const count = outline.parts.length;
             pubDate={part.post.data.pubDate}
             category={part.post.data.category}
             tags={part.post.data.tags}
+            image={firstImage(part.post.body)}
           />
         </div>
       </li>

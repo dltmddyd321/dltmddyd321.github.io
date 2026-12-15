@@ -46,7 +46,7 @@
 
 ## Color tokens
 
-`prefers-color-scheme`를 따라 라이트/다크가 자동 전환된다. 토글은 없다.
+기본은 `prefers-color-scheme`를 따른다. 상단 내비의 해/달 버튼으로 바꾸면 `html[data-theme]`과 `localStorage.theme`에 저장되고, 그 뒤로는 시스템 설정보다 우선한다. 색 토큰은 `:root[data-theme='dark']`와 미디어 쿼리 두 곳에 같은 값으로 둔다. Mermaid는 전환 시 다시 그리고, giscus에는 `postMessage`로 테마를 넘긴다.
 
 | Token | Light | Dark | 용도 |
 | --- | --- | --- | --- |
@@ -105,7 +105,7 @@ reveal은 `<head>`의 inline 스크립트가 `html[data-reveal]`을 붙였을 �
 - `Cover` — 글 본문에 첨부 이미지가 있으면 첫 이미지(`lib/postThumbnail.ts`)를 꽉 채워 쓰고, 없으면 생성형 커버를 그린다. 생성형은 두 가지다. lanes는 왼쪽 카테고리 라벨에서 오른쪽 태그(최대 5개)로 곡선이 갈라지고, orbit은 가운데 카테고리를 중심으로 태그가 동심원 궤도를 돈다. 어느 쪽을 쓸지와 색은 slug 해시로 정해져 글마다 고정된다
 - `FeaturedPost` — 홈 최상단 2단 대표 글 카드
 - `PostCard` — 카드 그리드 항목(카테고리·날짜 / 커버 22:15 / 제목 / 시리즈 / 설명)
-- `PostRow` / `ExternalRow` — `/posts` 피드의 표 형태 행. 위쪽 1px 선만 둔다
+- `PostRow` / `ExternalRow` — `/posts` 피드의 표 형태 행. 위쪽 1px 선만 둔다. 본문에 첨부 이미지가 있는 글은 오른쪽에 썸네일(데스크톱 12rem 16:10, 모바일 6rem 정사각)을 붙인다
 - `PostLayout` — 3단 글 페이지, 코드 복사 버튼, 하단 공유 바(목록·링크 복사·공유·X·맨 위로)
 - `NoteBlock` — surface 패널 메모. 터미널 프롬프트와 깜빡이는 커서는 없앴다
 - `Sidebar` — `/posts`·시리즈 목록 전용. 프로필, 메모, 태그(왼쪽 선 목록), 방문자, 아카이브
@@ -301,7 +301,7 @@ URL 형식이 `/ko/@win-dr/post/<slug>`임을 확인한 뒤 5개 전부 200 OK�
 
 ## Assumptions
 
-- 라이트/다크는 시스템 설정을 따른다 (수동 토글 없음)
+- 라이트/다크는 시스템 설정을 따르되, 해/달 버튼으로 고른 값이 있으면 그것을 우선한다
 - 콘텐츠 관리: Markdown 파일 직접 작성, 별도 CMS 없음
 - 배포: GitHub Pages + GitHub Actions (기존 legacy 브랜치 서빙 방식에서 전환)
 - 댓글/다국어/커스텀 도메인은 1차 범위 밖 — 필요 시 후속 논의 (태그, 검색은 구현 완료)

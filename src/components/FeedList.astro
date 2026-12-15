@@ -2,6 +2,7 @@
 import PostRow from './PostRow.astro';
 import ExternalRow from './ExternalRow.astro';
 import { SOURCE_LABELS, type FeedItem } from '../lib/feed';
+import { firstImage } from '../lib/postThumbnail';
 
 interface Props {
   items: FeedItem[];
@@ -24,6 +25,7 @@ const { items, empty = '아직 글이 없습니다.' } = Astro.props;
         tags={item.post.data.tags}
         series={item.post.data.series}
         seriesOrder={item.post.data.seriesOrder}
+        image={firstImage(item.post.body)}
       />
     ) : (
       <ExternalRow

@@ -12,12 +12,14 @@ interface Props {
   tags?: string[];
   series?: string;
   seriesOrder?: number;
+  image?: string;
 }
 
-const { slug, title, description, pubDate, category, tags = [], series, seriesOrder } = Astro.props;
+const { slug, title, description, pubDate, category, tags = [], series, seriesOrder, image } =
+  Astro.props;
 ---
 
-<article class="row">
+<article class:list={['row', { 'has-thumb': image }]}>
   <time class="date" datetime={isoDate(pubDate)}>{displayDate(pubDate)}</time>
   <div class="body">
     <div class="meta">
@@ -36,6 +38,11 @@ const { slug, title, description, pubDate, category, tags = [], series, seriesOr
       </div>
     )}
   </div>
+  {image && (
+    <a class="thumb" href={`/posts/${slug}`} tabindex="-1" aria-hidden="true">
+      <img src={image} alt="" loading="lazy" decoding="async" />
+    </a>
+  )}
 </article>
 
 <style>
@@ -115,9 +122,55 @@ const { slug, title, description, pubDate, category, tags = [], series, seriesOr
     color: var(--text);
   }
 
+  .has-thumb {
+    grid-template-columns: minmax(0, 1fr) 6rem;
+  }
+
+  .has-thumb .date {
+    grid-column: 1 / -1;
+  }
+
+  .thumb {
+    align-self: start;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .row:hover .thumb img {
+    transform: scale(1.035);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thumb img {
+      transition: none;
+    }
+  }
+
   @media (min-width: 48rem) {
     .row {
       grid-template-columns: 8.5rem minmax(0, 1fr);
+    }
+
+    .has-thumb {
+      grid-template-columns: 8.5rem minmax(0, 1fr) 12rem;
+    }
+
+    .has-thumb .date {
+      grid-column: auto;
+    }
+
+    .thumb {
+      aspect-ratio: 16 / 10;
     }
 
     .date {

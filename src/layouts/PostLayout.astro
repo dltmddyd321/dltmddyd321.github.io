@@ -157,10 +157,25 @@ const jsonLd = {
             data-emit-metadata="0"
             data-input-position="bottom"
             data-theme="preferred_color_scheme"
+            id="giscus-script"
             data-lang="ko"
             crossorigin="anonymous"
             async
           />
+          <script is:inline>
+            (() => {
+              const giscus = document.getElementById('giscus-script');
+              const theme = document.documentElement.dataset.theme;
+              if (giscus && theme) giscus.setAttribute('data-theme', theme);
+              window.addEventListener('themechange', (event) => {
+                const frame = document.querySelector('iframe.giscus-frame');
+                frame?.contentWindow?.postMessage(
+                  { giscus: { setConfig: { theme: event.detail } } },
+                  'https://giscus.app',
+                );
+              });
+            })();
+          </script>
         </section>
       )}
     </div>
@@ -384,22 +399,41 @@ const jsonLd = {
       specifier: string,
     ) => Promise<{ default: MermaidApi }>;
 
+    const diagrams = [...document.querySelectorAll<HTMLElement>('.mermaid')];
+    diagrams.forEach((diagram) => {
+      diagram.dataset.source = diagram.textContent ?? '';
+    });
+    const isDark = () =>
+      document.documentElement.dataset.theme
+        ? document.documentElement.dataset.theme === 'dark'
+        : matchMedia('(prefers-color-scheme: dark)').matches;
+
     importUnanalyzed('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
       .then(({ default: mermaid }) => {
-        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-        mermaid.initialize({
-          startOnLoad: false,
-          theme: dark ? 'dark' : 'neutral',
-          themeVariables: {
-            background: dark ? '#000000' : '#ffffff',
-            primaryColor: dark ? '#101010' : '#f7f7f7',
-            primaryTextColor: dark ? '#ffffff' : '#000000',
-            primaryBorderColor: dark ? '#4d4d4d' : '#b3b3b3',
-            lineColor: dark ? '#999999' : '#666666',
-            fontFamily: getComputedStyle(document.body).fontFamily,
-          },
+        const render = () => {
+          const dark = isDark();
+          diagrams.forEach((diagram) => {
+            diagram.removeAttribute('data-processed');
+            diagram.textContent = diagram.dataset.source ?? '';
+          });
+          mermaid.initialize({
+            startOnLoad: false,
+            theme: dark ? 'dark' : 'neutral',
+            themeVariables: {
+              background: dark ? '#000000' : '#ffffff',
+              primaryColor: dark ? '#101010' : '#f7f7f7',
+              primaryTextColor: dark ? '#ffffff' : '#000000',
+              primaryBorderColor: dark ? '#4d4d4d' : '#b3b3b3',
+              lineColor: dark ? '#999999' : '#666666',
+              fontFamily: getComputedStyle(document.body).fontFamily,
+            },
+          });
+          return mermaid.run();
+        };
+        window.addEventListener('themechange', () => {
+          render().catch((err) => console.error('mermaid failed to render', err));
         });
-        return mermaid.run();
+        return render();
       })
       .catch((err) => {
         // eslint-disable-next-line no-console

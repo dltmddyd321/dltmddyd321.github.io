@@ -52,6 +52,17 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+          document
+            .querySelectorAll('meta[name="theme-color"]')
+            .forEach((meta) => meta.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff'));
+        }
+      } catch {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline>
       if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -138,6 +149,17 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
           </li>
           <li id="write-link" hidden>
             <a href="/write">Write</a>
+          </li>
+          <li>
+            <button class="theme-toggle" type="button" aria-label="테마 전환">
+              <svg class="sun" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="3" />
+                <path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" />
+              </svg>
+              <svg class="moon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1Z" />
+              </svg>
+            </button>
           </li>
           <li>
             <a href="https://github.com/dltmddyd321" aria-label="GitHub" target="_blank" rel="noopener">
@@ -265,6 +287,24 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 </html>
 
 <script>
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+  document.querySelector('.theme-toggle')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const current = root.dataset.theme ?? (systemDark.matches ? 'dark' : 'light');
+    const next = current === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((meta) => meta.setAttribute('content', next === 'dark' ? '#000000' : '#ffffff'));
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+  });
+</script>
+
+<script>
   const REVEAL_SELECTOR =
     '[data-reveal-item], .prose > :is(pre, table, figure, .mermaid, .phone-capture), .prose > p:has(> img)';
 
@@ -360,6 +400,52 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 
   .site-nav .away svg {
     display: block;
+  }
+
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 150ms ease-out;
+  }
+
+  .theme-toggle:hover {
+    color: var(--text);
+  }
+
+  .theme-toggle svg {
+    transition: transform 400ms var(--ease-spring);
+  }
+
+  .theme-toggle:active svg {
+    transform: rotate(-30deg) scale(0.9);
+  }
+
+  .site-nav .theme-toggle .sun {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .site-nav .theme-toggle .sun {
+    display: block;
+  }
+
+  :global(:root[data-theme='dark']) .site-nav .theme-toggle .moon {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .site-nav .theme-toggle .sun {
+      display: block;
+    }
+
+    :global(:root:not([data-theme='light'])) .site-nav .theme-toggle .moon {
+      display: none;
+    }
   }
 
   .site-nav #write-link a {
