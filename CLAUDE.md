@@ -65,7 +65,7 @@ TimeBlocks(회사 Android 앱, `android-5.x` 레포) 관련 작업을 소재로 
 ## 6. 이름 표기 — 한글 문장 안에서는 한글로
 
 - **한글(이승용):** 문장 안에 조사(`의`, `는`)나 어미(`입니다`)가 붙는 자리 — 메타 설명, About 페이지 소개 문장 등
-- **영문(LeeSeungYong):** 문법적으로 문장의 일부가 아닌 독립 라벨 — 사이트 로고(`~/LeeSeungYong.log`), 푸터 저작권, 사이드바 프로필 이름, meta `author`
+- **영문(LeeSeungYong):** 문법적으로 문장의 일부가 아닌 독립 라벨 — 푸터 저작권, 사이드바 프로필 이름, meta `author`
 - schema.org JSON-LD는 `name: LeeSeungYong` + `alternateName: '이승용'`로 양쪽 유지
 
 **왜:** 사이트 전체를 영문명으로 바꿨더니 "…개발자, LeeSeungYong입니다." 처럼 한글 문장 안에서 어색하게 읽혀 사용자가 되돌려 달라고 함.
