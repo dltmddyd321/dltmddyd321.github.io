@@ -6,6 +6,7 @@ import PostCard from '../components/PostCard.astro';
 import NoteBlock from '../components/NoteBlock.astro';
 import { SAME_AS, SITE } from '../lib/site';
 import { buildFeed } from '../lib/feed';
+import { displayDate, isoDate } from '../lib/date';
 
 const RECENT_POSTS = 6;
 const HOME_NOTES = 6;
@@ -76,20 +77,30 @@ const jsonLd = {
         <h2 class="section-title">Notes</h2>
         <a class="pill" href="/notes">전체 메모 보기</a>
       </div>
-      <div class="note-strip">
-        {notes.map(({ note, Content }, index) => (
-          <div class="note-card" data-reveal-item style={`--reveal-step:${index}`}>
-            <NoteBlock
-              id={`home-${note.id}`}
-              pubDate={note.data.pubDate}
-              href={`/notes/${note.id}`}
-              compact
-              clampLines={5}
-            >
-              <Content />
-            </NoteBlock>
-          </div>
-        ))}
+      <div class="note-ticker" data-reveal-item>
+        <div class="note-track">
+          {[false, true].map((duplicate) => (
+            <ul class="note-group" aria-hidden={duplicate ? 'true' : undefined} inert={duplicate}>
+              {notes.map(({ note, Content }) => (
+                <li class="note-card">
+                  <div class="note-head">
+                    <span class="note-dot" aria-hidden="true"></span>
+                    <time datetime={isoDate(note.data.pubDate)}>{displayDate(note.data.pubDate)}</time>
+                  </div>
+                  <NoteBlock
+                    id={`home-${duplicate ? 'loop-' : ''}${note.id}`}
+                    pubDate={note.data.pubDate}
+                    href={`/notes/${note.id}`}
+                    compact
+                    clampLines={6}
+                  >
+                    <Content />
+                  </NoteBlock>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
       </div>
     </section>
   )}
@@ -126,26 +137,110 @@ const jsonLd = {
     margin-bottom: 2rem;
   }
 
-  .note-strip {
+  .note-ticker {
+    --note-gap: 1.5rem;
+    --note-fade: 3rem;
+    overflow: hidden;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-block: 0.25rem;
+    padding-inline: var(--gutter);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--note-fade), #000 calc(100% - var(--note-fade)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--note-fade), #000 calc(100% - var(--note-fade)), transparent);
+  }
+
+  .note-track {
     display: flex;
-    gap: 1.5rem;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    padding-bottom: 0.5rem;
+    width: max-content;
+    gap: var(--note-gap);
+  }
+
+  .note-group {
+    display: flex;
+    gap: var(--note-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .note-card {
-    flex: 0 0 clamp(15rem, 30%, 21rem);
-    min-width: 0;
-    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: min(20rem, 78vw);
   }
 
-  .note-card :global(.note),
+  .note-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .note-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--signal);
+  }
+
+  .note-card :global(.note) {
+    flex: 1;
+  }
+
   .note-card :global(.note-screen) {
     height: 100%;
+    transition:
+      background-color 200ms ease-out,
+      transform 400ms var(--ease-out);
+  }
+
+  .note-card:hover :global(.note-screen) {
+    transform: translateY(-0.25rem);
+  }
+
+  .note-card :global(.is-clamped) {
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+    mask-image: linear-gradient(180deg, #000 55%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .note-track {
+      animation: note-ticker 90s linear infinite;
+    }
+
+    .note-ticker:hover .note-track,
+    .note-ticker:focus-within .note-track {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes note-ticker {
+    to {
+      transform: translateX(calc(-50% - var(--note-gap) / 2));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .note-ticker {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .note-ticker::-webkit-scrollbar {
+      display: none;
+    }
+
+    .note-group[aria-hidden] {
+      display: none;
+    }
   }
 
   @media (min-width: 64rem) {
+    .note-ticker {
+      --note-fade: 8rem;
+    }
+
     .home-head {
       flex-direction: row;
       align-items: flex-end;
