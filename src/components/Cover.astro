@@ -38,7 +38,39 @@ const startX = sourceX + units(source) * sourceSize + 18;
 const endX = 742;
 const centerY = 200;
 
-const variant = (seed >>> 3) % 2 === 0 ? 'lanes' : 'orbit';
+const SPARSE_TAGS = 2;
+const variant =
+  tags.length < SPARSE_TAGS ? 'comet' : (seed >>> 3) % 2 === 0 ? 'lanes' : 'orbit';
+
+function random(state: number) {
+  let value = state;
+  return () => {
+    value = (value + 0x6d2b79f5) >>> 0;
+    let mixed = Math.imul(value ^ (value >>> 15), value | 1);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const STAR_COUNT = 70;
+const nextRandom = random(seed);
+const stars = Array.from({ length: STAR_COUNT }, (_, index) => ({
+  x: Math.round(-120 + nextRandom() * 1040),
+  y: Math.round(-160 + nextRandom() * 770),
+  radius: +(0.6 + nextRandom() * nextRandom() * 1.8).toFixed(2),
+  twinkle: index % 3 === 0,
+  delay: +(nextRandom() * -6).toFixed(2),
+}));
+const cometId = `comet-${seed.toString(36)}`;
+const comet = {
+  angle: 14 + Math.round(nextRandom() * 16),
+  delay: +(nextRandom() * -7).toFixed(2),
+  color: beam(0),
+  tagColor: beam(1),
+  tag: tags[0] ? fit(tags[0]) : undefined,
+  tagX: 40 + units(source) * sourceSize + 24,
+};
+
 
 const RINGS = [72, 122, 176];
 const LABELED_RINGS = [1, 2];
@@ -80,7 +112,48 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
     <img class="art" src={image} alt="" loading="lazy" decoding="async" />
   ) : (
   <div class="drift">
-    {variant === 'orbit' ? (
+    {variant === 'comet' ? (
+    <svg
+      class="art fill-art"
+      viewBox="0 0 800 450"
+      preserveAspectRatio="xMidYMid meet"
+      style={`--beam:${comet.color}`}
+    >
+      <defs>
+        <linearGradient id={`${cometId}-tail`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-420" y2="0">
+          <stop class="tail-stop" offset="0" />
+          <stop class="tail-stop fade" offset="1" />
+        </linearGradient>
+        <radialGradient id={`${cometId}-glow`}>
+          <stop class="tail-stop" offset="0" />
+          <stop class="tail-stop fade" offset="1" />
+        </radialGradient>
+      </defs>
+      {stars.map((star) => (
+        <circle
+          class:list={['star', { twinkle: star.twinkle }]}
+          cx={star.x}
+          cy={star.y}
+          r={star.radius}
+          style={`--delay:${star.delay}s`}
+        />
+      ))}
+      <g transform={`translate(400 225) rotate(${comet.angle})`}>
+        <g class="comet" style={`--delay:${comet.delay}s`}>
+          <path class="tail ion" d="M0 -1.5 L-560 -22 L-560 -17 L0 1.5 Z" fill={`url(#${cometId}-tail)`} />
+          <path class="tail" d="M0 -7 L-420 0 L0 7 Z" fill={`url(#${cometId}-tail)`} />
+          <circle class="halo" r="36" fill={`url(#${cometId}-glow)`} />
+          <circle class="head" r="6.5" />
+        </g>
+      </g>
+      <text class="label source" x="40" y="400">{source}</text>
+      {comet.tag && (
+        <g style={`--beam:${comet.tagColor}`}>
+          <text class="label" x={comet.tagX} y="402">#{comet.tag}</text>
+        </g>
+      )}
+    </svg>
+    ) : variant === 'orbit' ? (
     <svg class="art orbit-art" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet">
       <g transform="translate(400 225)">
         <circle class="wave" r="176" />
@@ -198,6 +271,7 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
     font-size: 26px;
   }
 
+  .fill-art,
   .orbit-art {
     top: 0;
     height: 100%;
@@ -220,6 +294,31 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
     opacity: 0.6;
+  }
+
+  .star {
+    fill: var(--text-muted);
+  }
+
+  .tail-stop {
+    stop-color: color-mix(in srgb, var(--beam) var(--cover-ink), #000);
+    stop-opacity: 0.85;
+  }
+
+  .tail-stop.fade {
+    stop-opacity: 0;
+  }
+
+  .tail.ion {
+    opacity: 0.45;
+  }
+
+  .head {
+    fill: color-mix(in srgb, var(--beam) 40%, var(--text));
+  }
+
+  .comet {
+    transform: translateX(120px);
   }
 
   .particle {
@@ -309,6 +408,16 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
       animation-delay: 3s;
     }
 
+    .comet {
+      animation: comet-flight 7s cubic-bezier(0.3, 0.1, 0.7, 0.9) infinite;
+      animation-delay: var(--delay);
+    }
+
+    .star.twinkle {
+      animation: star-twinkle 4.5s ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+
     .pulse {
       opacity: 1;
       animation: cover-pulse 3.2s linear infinite;
@@ -365,6 +474,34 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
     to {
       scale: 1.15;
       opacity: 0;
+    }
+  }
+
+  @keyframes comet-flight {
+    0% {
+      transform: translateX(-460px);
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    80%,
+    100% {
+      transform: translateX(640px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes star-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.15;
     }
   }
 
