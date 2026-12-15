@@ -5,11 +5,12 @@ interface Props {
   slug: string;
   category: string;
   tags?: string[];
+  image?: string;
   /** Hover zoom only applies when the cover sits inside a link. */
   interactive?: boolean;
 }
 
-const { slug, category, tags = [], interactive = true } = Astro.props;
+const { slug, category, tags = [], image, interactive = true } = Astro.props;
 
 const BEAMS = ['--beam-1', '--beam-2', '--beam-3', '--beam-4', '--beam-5', '--beam-6'];
 const MAX_LANES = 5;
@@ -50,7 +51,10 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
 });
 ---
 
-<div class:list={['cover', { interactive }]} data-cover aria-hidden="true">
+<div class:list={['cover', { interactive, photo: image }]} data-cover aria-hidden="true">
+  {image ? (
+    <img class="art" src={image} alt="" loading="lazy" decoding="async" />
+  ) : (
   <div class="drift">
     <svg class="art" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet">
       {lanes.map((lane, index) => (
@@ -67,7 +71,8 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
       </g>
     </svg>
   </div>
-  <div class="light"></div>
+  )}
+  {!image && <div class="light"></div>}
 </div>
 
 <style>
@@ -96,6 +101,14 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
     transform: translateY(-50%);
     overflow: visible;
     font-family: var(--font-sans);
+  }
+
+  .photo .art {
+    top: 0;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    transform: none;
   }
 
   .label {

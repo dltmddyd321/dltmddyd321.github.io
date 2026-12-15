@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Cover from './Cover.astro';
+import { firstImage } from '../lib/postThumbnail';
 import { categoryLabel } from '../lib/categories';
 import { seriesTitle } from '../lib/series';
 import { displayDate, isoDate } from '../lib/date';
@@ -22,7 +23,7 @@ const href = `/posts/${post.id}`;
   </div>
   <a class="link" href={href}>
     <div class="cover-frame">
-      <Cover slug={post.id} category={category} tags={tags} />
+      <Cover slug={post.id} category={category} tags={tags} image={firstImage(post.body)} />
     </div>
     <div class="text">
       <h3 class="title">{title}</h3>

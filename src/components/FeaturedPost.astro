@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Cover from './Cover.astro';
+import { firstImage } from '../lib/postThumbnail';
 import { categoryLabel } from '../lib/categories';
 import { displayDate, isoDate } from '../lib/date';
 
@@ -26,7 +27,7 @@ const { title, description, pubDate, category, tags } = post.data;
     </div>
   </div>
   <div class="art">
-    <Cover slug={post.id} category={category} tags={tags} />
+    <Cover slug={post.id} category={category} tags={tags} image={firstImage(post.body)} />
   </div>
 </a>
 

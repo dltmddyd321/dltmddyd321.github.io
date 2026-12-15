@@ -24,7 +24,7 @@
 
 참고 사이트에서 가져오지 않은 것:
 - 서체 Lausanne(상용 폰트) — Pretendard로 대체
-- 커버 아트 이미지 — 같은 구조의 생성형 SVG 커버(`Cover.astro`)를 직접 만들었다
+- 커버 아트 이미지 — 글의 첫 첨부 이미지를 쓰고, 이미지가 없는 글만 같은 구조의 생성형 SVG 커버(`Cover.astro`)로 그린다
 
 ## Typography
 
@@ -100,7 +100,7 @@ reveal은 `<head>`의 inline 스크립트가 `html[data-reveal]`을 붙였을 �
 ## Component inventory
 
 - `BaseLayout` — sticky blur 내비, `.container` / 사이드바 / `article` 세 가지 본문 모드, 푸터, 배포 토스트, reveal·parallax 스크립트
-- `Cover` — 생성형 커버. 왼쪽 카테고리 라벨에서 오른쪽 태그(최대 5개)로 곡선이 갈라진다. 색은 slug 해시로 정해져 글마다 고정된다
+- `Cover` — 글 본문에 첨부 이미지가 있으면 첫 이미지(`lib/postThumbnail.ts`)를 꽉 채워 쓰고, 없으면 생성형 커버를 그린다. 생성형은 왼쪽 카테고리 라벨에서 오른쪽 태그(최대 5개)로 곡선이 갈라진다. 색은 slug 해시로 정해져 글마다 고정된다
 - `FeaturedPost` — 홈 최상단 2단 대표 글 카드
 - `PostCard` — 카드 그리드 항목(카테고리·날짜 / 커버 22:15 / 제목 / 시리즈 / 설명)
 - `PostRow` / `ExternalRow` — `/posts` 피드의 표 형태 행. 위쪽 1px 선만 둔다
