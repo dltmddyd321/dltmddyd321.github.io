@@ -255,10 +255,10 @@ URL 형식이 `/ko/@win-dr/post/<slug>`임을 확인한 뒤 5개 전부 200 OK�
   `dltmddyd321`(계정 ID)을 사람이 검색할 법한 "이승용 개발 블로그"로 바꿨다가, 카테고리가
   Insight·Algorithm·Read·AI_Lab까지 넓어진 뒤 "Android·Kotlin 개발 기록"이라는 태그라인이
   좁아 보여서 최종적으로 **"Win-Dev Log"**로 정리했다. 저자의 기존 채널명(Tistory "Win-Dev",
-  KeyFlow "@win-dr")과 당시 파비콘 이니셜("WDr")에 맞춘 짧은 영문 브랜드명이라, `<title>`·
+  KeyFlow "@win-dr")과 파비콘 이니셜(당시 "WDr", 지금 "W.")에 맞춘 짧은 영문 브랜드명이라, `<title>`·
   `og:site_name`·RSS·JSON-LD `Blog.name`에 전부 이 값이 쓰인다. 저자 개인 이름(`SITE.author`,
   "이승용")과는 별개 값 — 사람 이름은 About 페이지의 `Person` 구조화 데이터에서만 쓴다.
-- **파비콘**: 디자인 개편 후 검정 바탕에 흰 `L`과 시그널 라임 점을 둔 `L.` 마크로 바꿨다. 상단 로고 `LeeSeungYong.log`의 첫 글자와 `.log`의 점이다. 16px에서도 뭉개지지 않게 글꼴 없이 도형으로만 그린다(`public/favicon.svg`, 32px `favicon.ico`, 180px `apple-touch-icon.png`)
+- **파비콘**: 디자인 개편 후 검정 바탕에 흰 `W`와 시그널 라임 점을 둔 `W.` 마크로 바꿨다. 탭 제목에 나오는 사이트명 "Win-Dev Log"의 첫 글자와 Log의 점이다. 16px에서도 뭉개지지 않게 글꼴 없이 도형으로만 그린다(`public/favicon.svg`, 32px `favicon.ico`, 180px `apple-touch-icon.png`)
 - **`<head>` 메타**(`BaseLayout.astro`): 페이지별 `<title>`/`description`, `canonical`,
   Open Graph, Twitter Card(`summary_large_image`), 포스트의 `article:published_time`·`article:tag`
 - **중복 description 제거**: 모든 페이지가 같은 설명을 쓰면 감점이라, 카테고리/태그/아카이브/
