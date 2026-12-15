@@ -106,6 +106,117 @@ const jsonLd = {
   )}
 </BaseLayout>
 
+<script>
+  const ticker = document.querySelector<HTMLElement>('.note-ticker');
+  const track = ticker?.querySelector<HTMLElement>('.note-track');
+  const group = track?.querySelector<HTMLElement>('.note-group');
+
+  if (ticker && track && group) {
+    const AUTO_SPEED = 24;
+    const DRAG_THRESHOLD = 6;
+    const FRICTION = 0.03;
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    let offset = 0;
+    let velocity = 0;
+    let paused = false;
+    let pointerId: number | null = null;
+    let lastX = 0;
+    let lastTime = 0;
+    let travelled = 0;
+    let previousFrame = performance.now();
+
+    const loopWidth = () => group.offsetWidth + parseFloat(getComputedStyle(track).columnGap || '0');
+    const wrap = (value: number) => {
+      const width = loopWidth();
+      return width > 0 ? ((value % width) + width) % width : 0;
+    };
+
+    const frame = (now: number) => {
+      const seconds = Math.min(now - previousFrame, 64) / 1000;
+      previousFrame = now;
+      if (pointerId === null) {
+        if (Math.abs(velocity) > 8) {
+          offset += velocity * seconds;
+          velocity *= Math.pow(FRICTION, seconds);
+        } else {
+          velocity = 0;
+          if (!paused && !reduceMotion.matches) offset += AUTO_SPEED * seconds;
+        }
+      }
+      offset = wrap(offset);
+      track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+
+    ticker.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (event.pointerType === 'mouse') event.preventDefault();
+      pointerId = event.pointerId;
+      lastX = event.clientX;
+      lastTime = event.timeStamp;
+      travelled = 0;
+      velocity = 0;
+    });
+
+    ticker.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== pointerId) return;
+      const deltaX = event.clientX - lastX;
+      const elapsed = Math.max(event.timeStamp - lastTime, 1);
+      lastX = event.clientX;
+      lastTime = event.timeStamp;
+      travelled += Math.abs(deltaX);
+      if (travelled > DRAG_THRESHOLD && !ticker.classList.contains('is-dragging')) {
+        ticker.classList.add('is-dragging');
+        ticker.setPointerCapture(event.pointerId);
+      }
+      offset -= deltaX;
+      velocity = velocity * 0.2 + (-deltaX / elapsed) * 1000 * 0.8;
+    });
+
+    const release = (event: PointerEvent) => {
+      if (event.pointerId !== pointerId) return;
+      pointerId = null;
+      if (event.timeStamp - lastTime > 80) velocity = 0;
+      ticker.classList.remove('is-dragging');
+    };
+    ticker.addEventListener('pointerup', release);
+    ticker.addEventListener('pointercancel', release);
+
+    ticker.addEventListener(
+      'click',
+      (event) => {
+        if (travelled <= DRAG_THRESHOLD) return;
+        event.preventDefault();
+        event.stopPropagation();
+        travelled = 0;
+      },
+      true,
+    );
+
+    ticker.addEventListener(
+      'wheel',
+      (event) => {
+        if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+        event.preventDefault();
+        velocity = 0;
+        offset += event.deltaX;
+      },
+      { passive: false },
+    );
+
+    ticker.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') paused = true;
+    });
+    ticker.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse') paused = false;
+    });
+    ticker.addEventListener('focusin', () => (paused = true));
+    ticker.addEventListener('focusout', () => (paused = false));
+  }
+</script>
+
 <style>
   .home-head {
     display: flex;
@@ -148,8 +259,29 @@ const jsonLd = {
     mask-image: linear-gradient(90deg, transparent, #000 var(--note-fade), #000 calc(100% - var(--note-fade)), transparent);
   }
 
+  .note-ticker {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .note-ticker.is-dragging {
+    cursor: grabbing;
+  }
+
+  .note-ticker.is-dragging :global(.note-cover) {
+    pointer-events: none;
+  }
+
+  .note-ticker :global(a),
+  .note-ticker :global(img) {
+    -webkit-user-drag: none;
+  }
+
   .note-track {
     display: flex;
+    will-change: transform;
     width: max-content;
     gap: var(--note-gap);
   }
@@ -202,38 +334,6 @@ const jsonLd = {
   .note-card :global(.is-clamped) {
     -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
     mask-image: linear-gradient(180deg, #000 55%, transparent);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .note-track {
-      animation: note-ticker 90s linear infinite;
-    }
-
-    .note-ticker:hover .note-track,
-    .note-ticker:focus-within .note-track {
-      animation-play-state: paused;
-    }
-  }
-
-  @keyframes note-ticker {
-    to {
-      transform: translateX(calc(-50% - var(--note-gap) / 2));
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .note-ticker {
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .note-ticker::-webkit-scrollbar {
-      display: none;
-    }
-
-    .note-group[aria-hidden] {
-      display: none;
-    }
   }
 
   @media (min-width: 64rem) {
