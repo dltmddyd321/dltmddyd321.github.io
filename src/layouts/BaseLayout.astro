@@ -117,7 +117,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   <body>
     <div class="wrap">
       <nav class="site-nav" aria-label="주 메뉴">
-        <a class="logo" href="/">LeeSeungYong.log</a>
+        <a class="logo" href="/">{SITE.name}</a>
         <ul>
           <li>
             <a href="/posts" aria-current={isCurrent('/posts') ? 'page' : undefined}>Posts</a>
