@@ -189,6 +189,17 @@ testLoginSuccessfully()
 새로 만든 테스트는 첫 실행에서 실패하는 게 정상입니다.
 그래서 처음부터 통과하면 오히려 "아무것도 검증하지 않는 테스트"인지 의심하고 보고하게 했습니다.
 
+스킬과 에이전트 원본은 [seungyong-ai-kit](https://github.com/dltmddyd321/seungyong-ai-kit) 저장소에 공개해 두었습니다.
+스킬은 [android/skills/android-test/SKILL.md](https://github.com/dltmddyd321/seungyong-ai-kit/blob/main/android/skills/android-test/SKILL.md), 테스트를 쓰는 에이전트는 [android/agents/android-test-writer.md](https://github.com/dltmddyd321/seungyong-ai-kit/blob/main/android/agents/android-test-writer.md)에 있습니다.
+프로젝트 경로와 빌드 변형은 `{PROJECT_ROOT}`, `<Variant>`로 비워 두었으니 각자 프로젝트에 맞게 채우면 됩니다.
+아래 명령으로 Android 항목까지 한 번에 설치할 수 있습니다.
+
+```bash
+git clone https://github.com/dltmddyd321/seungyong-ai-kit.git ~/seungyong-ai-kit
+cd ~/seungyong-ai-kit
+./install.sh --with-android
+```
+
 ## 테스트를 쓰는 에이전트는 구현을 보지 않습니다
 
 테스트 작성은 `android-test-writer`라는 별도 에이전트가 맡습니다.
