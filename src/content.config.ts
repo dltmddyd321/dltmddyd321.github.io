@@ -53,4 +53,26 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { posts, notes };
+/**
+ * Instagram card-news decks. One markdown file per deck; the body is the
+ * Instagram caption. Slide files live in public/cards/<deck id>/ and are
+ * listed in carousel order — a slide with `video` plays it, using `image`
+ * as the poster frame.
+ */
+const cards = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/cards' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    pubDate: z.coerce.date(),
+    topic: z.string(),
+    instagram: z.string().url().optional(),
+    relatedPost: z.string().optional(),
+    draft: z.boolean().default(false),
+    slides: z
+      .array(z.object({ image: z.string(), video: z.string().optional() }))
+      .min(1),
+  }),
+});
+
+export const collections = { posts, notes, cards };
