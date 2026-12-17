@@ -192,9 +192,6 @@ const jsonLd = {
         <button type="button" class="icon-btn" id="native-share" aria-label="공유" data-share-title={title} hidden>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3" /><path d="M3.5 8.5v4.5h9V8.5" /></svg>
         </button>
-        <a class="icon-btn" href={`https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(new URL(Astro.url.pathname, SITE.url).href)}`} target="_blank" rel="noopener" aria-label="X에 공유">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
-        </a>
         <a class="icon-btn" href="#top" id="to-top" aria-label="맨 위로">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4" /></svg>
         </a>
