@@ -11,7 +11,8 @@ aiPreview: "이미지 편집 모델에 구도·물건·글자는 그대로 두�
 
 ![카페 사진 원본과 포지티브·네거티브·따뜻한 필름 프롬프트 적용 결과 2×2 비교](/uploads/1797557331000-ricoh-film-compare.jpg)
 
-인스타그램 @ai.trend.kr 계정에 폰으로 찍은 사진을 챗GPT로 리코 GR 감성으로 보정하는 게시글이 올라왔습니다.
+이 글은 인스타그램 @ai.trend.kr 님의 게시글에서 영감을 얻어 직접 테스트해 본 경험을 정리한 것입니다.
+@ai.trend.kr 님은 폰으로 찍은 사진을 챗GPT로 리코 GR 감성으로 보정하는 방법을 소개하셨습니다.
 사진 종류에 따라 프롬프트를 세 가지로 나눠 쓰는 방식이었습니다.
 
 | 필름 톤 | 어울리는 사진 |
@@ -165,5 +166,5 @@ LUT는 ffmpeg로 영상에도 그대로 적용됩니다.
 
 ## 출처
 
-- 원 아이디어: 인스타그램 @ai.trend.kr 게시글 (2026-12-04)
+- 영감을 준 글: 인스타그램 @ai.trend.kr 님의 리코 GR 감성 보정 게시글 (2026-12-04). 이 글의 프롬프트와 테스트 결과는 이 게시글을 보고 직접 구성하고 실험한 것입니다.
 - 테스트 사진: [Warm cup of coffee on a table at a cafe](https://commons.wikimedia.org/wiki/File:Warm_cup_of_coffee_on_a_table_at_a_cafe.jpg) · Shixart1985, Wikimedia Commons · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) (축소 후 색보정, 비교 이미지로 합성)
