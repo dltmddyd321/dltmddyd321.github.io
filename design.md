@@ -272,11 +272,13 @@ URL 형식이 `/ko/@win-dr/post/<slug>`임을 확인한 뒤 5개 전부 200 OK�
 - **구조화 데이터(JSON-LD)**: 포스트 `BlogPosting`, 홈 `Blog`, About `Person`(경력/기술 스택/
   GitHub·Tistory `sameAs` 포함 — 이름 검색 대응)
 - **사이트맵**: `@astrojs/sitemap`. `robots.txt`에서 사이트맵 위치를 알린다
-- **thin content 제외**: 글이 0편인 카테고리는 `noindex`, `/search`는 결과가 클라이언트에서만
-  그려지는 빈 껍데기라 `noindex` + `robots.txt` Disallow.
-  **주의**: noindex 페이지를 사이트맵에 남기면 Search Console이 "Submitted URL marked noindex"로
-  경고하므로, `astro.config.mjs`의 sitemap `filter`가 동일 기준으로 제외해 둘을 동기화한다
-  (빈 카테고리 판별을 위해 config에서 `src/content/posts/`의 frontmatter를 직접 읽는다)
+- **thin content 제외**: 글이 0편인 카테고리, 글이 한 편뿐인 태그, `/search`, `/posts` 2페이지부터는 `noindex`다.
+  사이트맵은 빌드된 HTML에 `noindex`가 있는지 보고 걸러서(`astro.config.mjs`의 `isIndexable`) 둘이 어긋나지 않는다
+- **수정 날짜**: 콘텐츠 파일의 마지막 git 커밋 날짜(`lib/contentDates.mjs`)를 사이트맵 `lastmod`, JSON-LD `dateModified`,
+  `article:modified_time`에 쓴다. 그래서 CI는 전체 이력을 받는다(`fetch-depth: 0`)
+- **IndexNow**: 배포가 끝나면 지난 배포 뒤 바뀐 글·메모·카드뉴스 주소를 Bing·네이버 등에 알린다(`scripts/indexnow.mjs`).
+  구글은 참여하지 않으므로 Search Console의 사이트맵으로 챙긴다
+- **내부 링크는 `/`로 끝낸다**: GitHub Pages는 `/posts/x`를 `/posts/x/`로 301 리다이렉트한다. 개발 서버는 `trailingSlash: 'always'`로 막는다
 - **OG 이미지**: 글마다 `/og/<slug>.jpg`(1200×630)를 빌드 때 만든다(`lib/shareImage.ts`, satori). 왼쪽에 카테고리와 제목,
   오른쪽에 글의 첫 이미지나 태그 곡선을 둔다. 글이 아닌 페이지는 `public/og-image.png`를 쓴다
 - **외부 프로필 연결**: GitHub·YouTube·Instagram·이전 Tistory 블로그를 `SITE.links`에 모아

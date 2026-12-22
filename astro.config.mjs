@@ -1,10 +1,11 @@
 // @ts-check
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import { visit } from 'unist-util-visit';
 
 import sitemap from '@astrojs/sitemap';
 
+import { lastModified } from './src/lib/contentDates.mjs';
 import { rehypeUploads } from './src/lib/media.mjs';
 
 /**
@@ -27,27 +28,14 @@ function remarkMermaid() {
   };
 }
 
-/**
- * Category pages are always generated (the nav links to all four), but an empty
- * one is thin content — it renders with `noindex`. Listing a noindex page in the
- * sitemap makes Search Console report "Submitted URL marked noindex", so keep the
- * two in sync by dropping empty categories here too.
- */
-function categoriesWithPosts() {
-  const dir = new URL('./src/content/posts/', import.meta.url);
-  const found = new Set();
-  for (const file of readdirSync(dir)) {
-    if (!file.endsWith('.md')) continue;
-    const raw = readFileSync(new URL(file, dir), 'utf-8');
-    const frontmatter = raw.split('---')[1] ?? '';
-    if (/^draft:\s*true\s*$/m.test(frontmatter)) continue;
-    const category = frontmatter.match(/^category:\s*(\S+)\s*$/m)?.[1];
-    if (category) found.add(category);
-  }
-  return found;
-}
+/** @type {URL} */
+let outDir;
 
-const activeCategories = categoriesWithPosts();
+/** Pages opt out of search themselves, so the sitemap follows what they rendered. */
+function isIndexable(/** @type {string} */ page) {
+  const file = new URL(`.${decodeURIComponent(new URL(page).pathname)}index.html`, outDir);
+  return !/<meta name="robots" content="noindex/.test(readFileSync(file, 'utf-8'));
+}
 
 /*
  * Stamp the build once, here, before any page renders — src/lib/buildId.ts
@@ -65,6 +53,7 @@ function buildVersionFile() {
     hooks: {
       /** @param {{ dir: URL }} context */
       'astro:build:done': ({ dir }) => {
+        outDir = dir;
         writeFileSync(
           new URL('version.json', dir),
           JSON.stringify({ build: process.env.PUBLIC_BUILD_ID }),
@@ -77,13 +66,15 @@ function buildVersionFile() {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://dltmddyd321.github.io',
+  // GitHub Pages redirects slashless paths. Dev rejects them so links can't regress.
+  trailingSlash: 'always',
   // The archive page outgrew its old Tistory-only name once KeyFlow posts were
   // added. It was already in the submitted sitemap, so keep the old path working.
   redirects: {
-    '/tistory': '/archives',
+    '/tistory': '/archives/',
     // Published briefly under the timestamp slug that a Korean-only title
     // falls back to, before being renamed — keep the old link working.
-    '/posts/post-1787111131692': '/posts/ai-rewrite-prompt',
+    '/posts/post-1787111131692': '/posts/ai-rewrite-prompt/',
   },
   markdown: {
     remarkPlugins: [remarkMermaid],
@@ -95,23 +86,11 @@ export default defineConfig({
   integrations: [
     buildVersionFile(),
     sitemap({
-      filter: (page) => {
-        const path = new URL(page).pathname;
-        // /search is an empty shell (results render client-side) — nothing to index.
-        if (path.startsWith('/search')) return false;
-        // /write is the token-gated admin tool and renders `noindex`; listing a
-        // noindex URL here is what trips Search Console.
-        if (path.startsWith('/write')) return false;
-        // Redirect stubs shouldn't compete with their destinations.
-        if (path.startsWith('/tistory')) return false;
-        if (path === '/posts/post-1787111131692/') return false;
-        // Feed pages 2+ render `noindex` (link lists, no original content);
-        // listing a noindex URL here trips Search Console.
-        if (/^\/posts\/page\/\d+\/?$/.test(path)) return false;
-        const category = path.match(/^\/category\/([^/]+)\/?$/)?.[1];
-        if (category) return activeCategories.has(category);
-        return true;
-      },
+      filter: isIndexable,
+      serialize: (item) => ({
+        ...item,
+        lastmod: lastModified(new URL(item.url).pathname)?.toISOString(),
+      }),
     }),
   ],
 });

@@ -73,12 +73,12 @@ const jsonLd = {
     <section>
       <div class="section-head">
         <h2 class="section-title">CardNews</h2>
-        <a class="pill" href="/cards">전체 카드뉴스 보기</a>
+        <a class="pill" href="/cards/">전체 카드뉴스 보기</a>
       </div>
       <ul class="deck-row">
         {decks.map((deck, index) => (
           <li data-reveal-item style={`--reveal-step:${index}`}>
-            <a class="deck" href={`/cards/${deck.id}`}>
+            <a class="deck" href={`/cards/${deck.id}/`}>
               <div class="deck-text">
                 <span class="deck-topic">$ {deck.data.topic}</span>
                 <h3 class="deck-title">{deck.data.title}</h3>
@@ -108,7 +108,7 @@ const jsonLd = {
 
   <div class="section-head">
     <h2 class="section-title">Latest posts</h2>
-    <a class="pill" href="/posts">전체 글 보기</a>
+    <a class="pill" href="/posts/">전체 글 보기</a>
   </div>
   <ul class="card-grid">
     {recent.map((post, index) => <PostCard post={post} step={index % 3} />)}
@@ -118,7 +118,7 @@ const jsonLd = {
     <section>
       <div class="section-head">
         <h2 class="section-title">Notes</h2>
-        <a class="pill" href="/notes">전체 메모 보기</a>
+        <a class="pill" href="/notes/">전체 메모 보기</a>
       </div>
       <div class="note-ticker" data-reveal-item>
         <div class="note-track">
@@ -133,7 +133,7 @@ const jsonLd = {
                   <NoteBlock
                     id={`home-${duplicate ? 'loop-' : ''}${note.id}`}
                     pubDate={note.data.pubDate}
-                    href={`/notes/${note.id}`}
+                    href={`/notes/${note.id}/`}
                     compact
                     clampLines={6}
                   >

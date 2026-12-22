@@ -23,7 +23,7 @@ const decks = (await getCollection('cards', ({ data }) => !data.draft)).sort(
   <section class="deck-grid">
     {decks.length === 0 && <p class="muted">아직 카드뉴스가 없습니다.</p>}
     {decks.map((deck) => (
-      <a class="deck" href={`/cards/${deck.id}`}>
+      <a class="deck" href={`/cards/${deck.id}/`}>
         <span class="cover-wrap">
           <img
             class="cover"

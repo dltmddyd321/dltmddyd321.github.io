@@ -16,6 +16,7 @@ interface Props {
   /** 'article' for blog posts, 'website' for everything else. */
   ogType?: 'website' | 'article';
   publishedDate?: Date;
+  modifiedDate?: Date;
   tags?: string[];
   /** Thin/duplicate pages that shouldn't compete in search results. */
   noindex?: boolean;
@@ -34,6 +35,7 @@ const {
   article = false,
   ogType = 'website',
   publishedDate,
+  modifiedDate,
   tags = [],
   noindex = false,
   jsonLd,
@@ -107,6 +109,9 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     {publishedDate && (
       <meta property="article:published_time" content={publishedDate.toISOString()} />
     )}
+    {modifiedDate && (
+      <meta property="article:modified_time" content={modifiedDate.toISOString()} />
+    )}
     {ogType === 'article' && <meta property="article:author" content={SITE.author} />}
     {tags.map((tag) => <meta property="article:tag" content={tag} />)}
 
@@ -132,12 +137,12 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
         <a class="logo" href="/">{SITE.name}</a>
         <ul class="menu">
           <li>
-            <a href="/posts" aria-current={isCurrent('/posts') ? 'page' : undefined}>Posts</a>
+            <a href="/posts/" aria-current={isCurrent('/posts') ? 'page' : undefined}>Posts</a>
           </li>
           {navCategories.map((key) => (
             <li>
               <a
-                href={`/category/${key}`}
+                href={`/category/${key}/`}
                 aria-current={isCurrent(`/category/${key}`) ? 'page' : undefined}
               >
                 {CATEGORIES[key].label}
@@ -145,18 +150,18 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
             </li>
           ))}
           <li class="nav-gap">
-            <a href="/series" aria-current={isCurrent('/series') ? 'page' : undefined}>Series</a>
+            <a href="/series/" aria-current={isCurrent('/series') ? 'page' : undefined}>Series</a>
           </li>
           <li>
-            <a href="/notes" aria-current={isCurrent('/notes') ? 'page' : undefined}>Notes</a>
+            <a href="/notes/" aria-current={isCurrent('/notes') ? 'page' : undefined}>Notes</a>
           </li>
           <li>
-            <a href="/cards" aria-current={isCurrent('/cards') ? 'page' : undefined}>CardNews</a>
+            <a href="/cards/" aria-current={isCurrent('/cards') ? 'page' : undefined}>CardNews</a>
           </li>
         </ul>
         <ul class="away">
           <li>
-            <a href="/search" aria-label="검색" aria-current={isCurrent('/search') ? 'page' : undefined}>
+            <a href="/search/" aria-label="검색" aria-current={isCurrent('/search') ? 'page' : undefined}>
               <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
                 <circle cx="7" cy="7" r="4.5" />
                 <path d="M10.4 10.4 14 14" />
@@ -164,7 +169,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
             </a>
           </li>
           <li id="write-link" hidden>
-            <a href="/write">Write</a>
+            <a href="/write/">Write</a>
           </li>
           <li>
             <button class="theme-toggle" type="button" aria-label="테마 전환">
@@ -205,12 +210,12 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       <footer class="site-footer">
         <div class="footer-inner">
           <nav class="footer-nav" aria-label="보조 메뉴">
-            <a href="/tags">Tags</a>
-            <a href="/series">Series</a>
-            <a href="/notes">Notes</a>
-            <a href="/cards">CardNews</a>
-            <a href="/archives">Archives</a>
-            <a href="/search">Search</a>
+            <a href="/tags/">Tags</a>
+            <a href="/series/">Series</a>
+            <a href="/notes/">Notes</a>
+            <a href="/cards/">CardNews</a>
+            <a href="/archives/">Archives</a>
+            <a href="/search/">Search</a>
             <a href="/rss.xml">RSS</a>
           </nav>
           <div class="footer-meta">

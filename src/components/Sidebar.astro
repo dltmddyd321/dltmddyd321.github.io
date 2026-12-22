@@ -54,7 +54,7 @@ const recentNotes = await Promise.all(
           <NoteBlock
             id={`rail-${note.id}`}
             pubDate={note.data.pubDate}
-            href={`/notes/${note.id}`}
+            href={`/notes/${note.id}/`}
             compact
             clampLines={4}
           >
@@ -62,7 +62,7 @@ const recentNotes = await Promise.all(
           </NoteBlock>
         ))}
       </div>
-      <a class="all-link" href="/notes">전체 메모 보기</a>
+      <a class="all-link" href="/notes/">전체 메모 보기</a>
     </section>
   )}
 
@@ -75,14 +75,14 @@ const recentNotes = await Promise.all(
         <ul class="tag-list">
           {visibleTags.map(([tag, count]) => (
             <li>
-              <a class="tag" href={`/tag/${tag}`}>
+              <a class="tag" href={`/tag/${tag}/`}>
                 <span>#{tag}</span><span class="count muted">{count}</span>
               </a>
             </li>
           ))}
           {hiddenTags.map(([tag, count]) => (
             <li class="extra" hidden>
-              <a class="tag" href={`/tag/${tag}`}>
+              <a class="tag" href={`/tag/${tag}/`}>
                 <span>#{tag}</span><span class="count muted">{count}</span>
               </a>
             </li>
@@ -93,7 +93,7 @@ const recentNotes = await Promise.all(
             더보기 <span class="muted">+{hiddenTags.length}</span>
           </button>
         )}
-        <a class="all-link" href="/tags">전체 태그 보기</a>
+        <a class="all-link" href="/tags/">전체 태그 보기</a>
       </>
     )}
   </section>
@@ -117,7 +117,7 @@ const recentNotes = await Promise.all(
 
   <section class="block">
     <h2 class="block-title">Archive</h2>
-    <a class="archive-link" href="/archives">
+    <a class="archive-link" href="/archives/">
       <span class="count-big">{archiveCount}</span>
       <span class="muted">외부 글 (Tistory · KeyFlow)</span>
     </a>

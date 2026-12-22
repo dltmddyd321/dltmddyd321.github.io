@@ -19,14 +19,14 @@ const outlines = await Promise.all(SERIES_KEYS.map((key) => seriesOutline(key)))
   <section class="list">
     {outlines.map((outline) => (
       <article class="series-card">
-        <a class="title" href={`/series/${outline.key}`}>{outline.title}</a>
+        <a class="title" href={`/series/${outline.key}/`}>{outline.title}</a>
         <p class="desc muted">{outline.description}</p>
         <p class="count">글 {outline.parts.length}편</p>
         <ol class="parts">
           {outline.parts.map((part) => (
             <li>
               <span class="part-no">{String(part.order).padStart(2, '0')}</span>
-              <a href={`/posts/${part.slug}`}>{part.title}</a>
+              <a href={`/posts/${part.slug}/`}>{part.title}</a>
             </li>
           ))}
         </ol>

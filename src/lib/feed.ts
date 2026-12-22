@@ -66,7 +66,7 @@ export interface FeedPage {
 export function feedPage(items: FeedItem[], current: number): FeedPage {
   const last = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const from = (current - 1) * PAGE_SIZE;
-  const pageUrl = (n: number) => (n === 1 ? '/posts' : `/posts/page/${n}`);
+  const pageUrl = (n: number) => (n === 1 ? '/posts/' : `/posts/page/${n}/`);
 
   return {
     items: items.slice(from, from + PAGE_SIZE),

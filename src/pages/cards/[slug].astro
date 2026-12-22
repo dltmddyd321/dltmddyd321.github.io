@@ -28,18 +28,18 @@ const isUrl = (line: string) => /^https?:\/\/\S+$/.test(line.trim());
         <span class="name">{SITE.author}</span>
         <span class="topic">$ {topic}</span>
       </span>
-      <a class="pill back" href="/cards">목록</a>
+      <a class="pill back" href="/cards/">목록</a>
     </header>
 
     <CardCarousel base={`/cards/${deck.id}`} title={title} slides={slides} />
 
     <div class="actions">
-      <button type="button" class="pill note-share" data-share-path={`/cards/${deck.id}`} data-share-title={title}>
+      <button type="button" class="pill note-share" data-share-path={`/cards/${deck.id}/`} data-share-title={title}>
         공유
       </button>
       <a class="pill" href={INSTAGRAM_URL} target="_blank" rel="noopener">인스타그램</a>
-      {related && <a class="pill" href={`/posts/${related.id}`}>관련 글: {related.data.title}</a>}
-      <a class="pill" id="edit-link" href={`/write/cards?edit=${deck.id}`} hidden>수정</a>
+      {related && <a class="pill" href={`/posts/${related.id}/`}>관련 글: {related.data.title}</a>}
+      <a class="pill" id="edit-link" href={`/write/cards/?edit=${deck.id}`} hidden>수정</a>
     </div>
 
     <section class="caption">

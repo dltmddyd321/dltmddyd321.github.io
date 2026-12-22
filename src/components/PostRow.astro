@@ -26,23 +26,23 @@ const thumbnail = image ? await stillImage(image, '(min-width: 48rem) 12rem, 6re
   <time class="date" datetime={isoDate(pubDate)}>{displayDate(pubDate)}</time>
   <div class="body">
     <div class="meta">
-      <a class="chip" href={`/category/${category}`}>{categoryLabel(category)}</a>
+      <a class="chip" href={`/category/${category}/`}>{categoryLabel(category)}</a>
       {series && (
-        <a class="series" href={`/series/${series}`}>
+        <a class="series" href={`/series/${series}/`}>
           {seriesTitle(series)}{seriesOrder ? ` · ${seriesOrder}편` : ''}
         </a>
       )}
     </div>
-    <a class="title" href={`/posts/${slug}`}>{title}</a>
+    <a class="title" href={`/posts/${slug}/`}>{title}</a>
     <p class="desc">{description}</p>
     {tags.length > 0 && (
       <div class="tags">
-        {tags.map((tag) => <a href={`/tag/${tag}`}>#{tag}</a>)}
+        {tags.map((tag) => <a href={`/tag/${tag}/`}>#{tag}</a>)}
       </div>
     )}
   </div>
   {thumbnail && (
-    <a class="thumb" href={`/posts/${slug}`} tabindex="-1" aria-hidden="true">
+    <a class="thumb" href={`/posts/${slug}/`} tabindex="-1" aria-hidden="true">
       <img {...thumbnail} alt="" loading="lazy" decoding="async" />
     </a>
   )}

@@ -13,12 +13,12 @@ interface Props {
 
 const { post, step = 0 } = Astro.props;
 const { title, description, pubDate, category, tags, series, seriesOrder } = post.data;
-const href = `/posts/${post.id}`;
+const href = `/posts/${post.id}/`;
 ---
 
 <li class="card" data-reveal-item style={`--reveal-step:${step}`}>
   <div class="meta">
-    <a class="chip" href={`/category/${category}`}>{categoryLabel(category)}</a>
+    <a class="chip" href={`/category/${category}/`}>{categoryLabel(category)}</a>
     <time class="muted" datetime={isoDate(pubDate)}>{displayDate(pubDate)}</time>
   </div>
   <a class="link" href={href}>

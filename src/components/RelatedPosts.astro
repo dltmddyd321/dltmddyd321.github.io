@@ -16,7 +16,7 @@ const { posts } = Astro.props;
     <ul>
       {posts.map((post) => (
         <li>
-          <a href={`/posts/${post.id}`}>
+          <a href={`/posts/${post.id}/`}>
             <span class="meta">
               <span>{categoryLabel(post.data.category)}</span>
               <time datetime={isoDate(post.data.pubDate)}>{displayDate(post.data.pubDate)}</time>

@@ -31,26 +31,26 @@ const next = index >= 0 ? outline.parts[index + 1] : undefined;
       {outline.parts.map((part) => (
         <li class:list={{ current: part.slug === currentSlug }}>
           <span class="part-no">{String(part.order).padStart(2, '0')}</span>
-          <a href={`/posts/${part.slug}`} aria-current={part.slug === currentSlug ? 'page' : undefined}>
+          <a href={`/posts/${part.slug}/`} aria-current={part.slug === currentSlug ? 'page' : undefined}>
             {part.title}
           </a>
         </li>
       ))}
     </ol>
-    <a class="series-all" href={`/series/${series}`}>시리즈 전체 보기 →</a>
+    <a class="series-all" href={`/series/${series}/`}>시리즈 전체 보기 →</a>
   </details>
 )}
 
 {variant === 'pager' && current && (prev || next) && (
   <nav class="series-pager" aria-label="시리즈 이전·다음 글" data-pagefind-ignore>
     {prev ? (
-      <a class="pager-link prev" href={`/posts/${prev.slug}`}>
+      <a class="pager-link prev" href={`/posts/${prev.slug}/`}>
         <span class="pager-dir">&larr; 이전 편 · {prev.order}편</span>
         <span class="pager-title">{prev.title}</span>
       </a>
     ) : <span />}
     {next ? (
-      <a class="pager-link next" href={`/posts/${next.slug}`}>
+      <a class="pager-link next" href={`/posts/${next.slug}/`}>
         <span class="pager-dir">다음 편 · {next.order}편 &rarr;</span>
         <span class="pager-title">{next.title}</span>
       </a>

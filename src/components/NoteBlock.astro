@@ -41,18 +41,18 @@ const stamp = pubDate.toISOString().slice(0, 16).replace('T', ' ');
     </div>
 
     {clamped && (
-      <a class="note-more" href={`/notes/${id}`}>더 보기 →</a>
+      <a class="note-more" href={`/notes/${id}/`}>더 보기 →</a>
     )}
   </div>
 
   {!compact && (
     <div class="note-meta">
-      <a class="stamp" href={`/notes/${id}`}>{stamp}</a>
+      <a class="stamp" href={`/notes/${id}/`}>{stamp}</a>
       <button
         type="button"
         class="note-share"
         data-share-title={`메모 · ${stamp}`}
-        data-share-path={`/notes/${id}`}
+        data-share-path={`/notes/${id}/`}
       >
         공유 ↗
       </button>
