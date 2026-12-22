@@ -24,8 +24,12 @@ export function utf8ToBase64(str: string): string {
   return btoa(unescape(encodeURIComponent(str)));
 }
 
+// Control characters are illegal in YAML and fail the whole site build. macOS
+// Korean input can leave an invisible backspace (U+0008) in a text field.
+const YAML_ILLEGAL = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g;
+
 export function yamlString(value: string): string {
-  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+  return `"${value.replace(YAML_ILLEGAL, '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
 export function fileToBase64(file: Blob): Promise<string> {
