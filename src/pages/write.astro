@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { CATEGORIES, CATEGORY_KEYS } from '../lib/categories';
 import { SERIES, SERIES_KEYS } from '../lib/series';
+import '../styles/admin.css';
 
 const OWNER = 'dltmddyd321';
 const REPO = 'dltmddyd321.github.io';
@@ -12,138 +13,142 @@ const REPO = 'dltmddyd321.github.io';
   description="글쓰기 도구 (관리자 전용)."
   noindex
 >
-  <section class="hero">
-    <p class="kicker">Write</p>
-    <h1>새 글 작성</h1>
-    <p class="muted">
-      GitHub Personal Access Token으로 인증한 뒤, 이 저장소의 <code>main</code> 브랜치에 직접 커밋합니다.
-      커밋되면 기존 배포 워크플로가 자동으로 실행됩니다.
-    </p>
-  </section>
+  <div class="admin">
+    <section class="hero">
+      <p class="kicker">Write</p>
+      <h1>새 글 작성</h1>
+      <p class="muted">
+        GitHub Personal Access Token으로 인증한 뒤, 이 저장소의 <code>main</code> 브랜치에 직접 커밋합니다.
+        커밋되면 기존 배포 워크플로가 자동으로 실행됩니다.
+      </p>
+    </section>
 
-  <section id="gate" class="panel">
-    <h2>로그인</h2>
-    <p class="muted">
-      이 저장소(<code>{OWNER}/{REPO}</code>)에 대한 <strong>Contents: Read and write</strong> 권한을 가진
-      fine-grained personal access token이 필요합니다.
-      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">
-        토큰 발급 페이지 ↗
-      </a>
-      에서 이 저장소만 선택해 발급하세요. 토큰은 이 브라우저의 localStorage에만 저장되고 어디로도 전송되지 않습니다
-      (GitHub API 호출 시에만 사용).
-    </p>
-    <form id="gate-form">
-      <input
-        type="password"
-        id="token-input"
-        placeholder="github_pat_..."
-        autocomplete="off"
-        spellcheck="false"
-        required
-      />
-      <button type="submit" id="gate-submit">확인</button>
-    </form>
-    <p class="status muted" id="gate-status" hidden></p>
-  </section>
+    <section id="gate" class="panel">
+      <h2>로그인</h2>
+      <p class="muted">
+        이 저장소(<code>{OWNER}/{REPO}</code>)에 대한 <strong>Contents: Read and write</strong> 권한을 가진
+        fine-grained personal access token이 필요합니다.
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">
+          토큰 발급 페이지 ↗
+        </a>
+        에서 이 저장소만 선택해 발급하세요. 토큰은 이 브라우저의 localStorage에만 저장되고 어디로도 전송되지 않습니다
+        (GitHub API 호출 시에만 사용).
+      </p>
+      <form id="gate-form">
+        <input
+          type="password"
+          id="token-input"
+          placeholder="github_pat_..."
+          autocomplete="off"
+          spellcheck="false"
+          required
+        />
+        <button type="submit" id="gate-submit">확인</button>
+      </form>
+      <p class="status muted" id="gate-status" hidden></p>
+    </section>
 
-  <section id="editor" class="panel" data-kind="post" hidden>
-    <div class="editor-topbar">
-      <span class="muted" id="whoami"></span>
-      <button type="button" class="linklike" id="logout">로그아웃</button>
-    </div>
+    <section id="editor" class="panel" data-kind="post" hidden>
+      <div class="editor-topbar">
+        <span class="muted" id="whoami"></span>
+        <button type="button" class="linklike" id="logout">로그아웃</button>
+      </div>
 
-    <div class="kind-row" role="radiogroup" aria-label="작성 종류">
-      <button type="button" class="pill kind-btn is-on" data-kind="post">글</button>
-      <button type="button" class="pill kind-btn" data-kind="note">메모</button>
-      <span class="muted kind-hint" id="kind-hint">제목·카테고리가 있는 정식 글입니다.</span>
-    </div>
+      <div class="kind-row" role="radiogroup" aria-label="작성 종류">
+        <button type="button" class="pill kind-btn is-on" data-kind="post">글</button>
+        <button type="button" class="pill kind-btn" data-kind="note">메모</button>
+        <a class="pill" href="/write/cards">카드뉴스</a>
+        <span class="muted kind-hint" id="kind-hint">제목·카테고리가 있는 정식 글입니다.</span>
+      </div>
 
-    <div class="post-select-row post-only">
-      <label>
-        <span id="select-label">글 선택</span>
-        <select id="post-select">
-          <option value="">— 새 글 작성 —</option>
-        </select>
-      </label>
-      <span class="muted" id="load-status"></span>
-    </div>
-
-    <div class="fields post-only">
-      <label>
-        제목
-        <input type="text" id="f-title" required />
-      </label>
-      <label>
-        요약 (목록/RSS 노출)
-        <input type="text" id="f-description" required />
-      </label>
-      <div class="fields-row">
+      <div class="post-select-row post-only">
         <label>
-          날짜
-          <input type="date" id="f-date" required />
-        </label>
-        <label>
-          카테고리
-          <select id="f-category">
-            {CATEGORY_KEYS.map((key) => <option value={key}>{CATEGORIES[key].label}</option>)}
+          <span id="select-label">글 선택</span>
+          <select id="post-select">
+            <option value="">— 새 글 작성 —</option>
           </select>
         </label>
+        <span class="muted" id="load-status"></span>
       </div>
-      <label>
-        URL 슬러그 <span class="hint-inline">비워두면 제목에서 자동 생성 (한글 제목은 자동 생성이 안 되니 직접 입력)</span>
-        <input type="text" id="f-slug" placeholder="ai-rewrite-prompt" spellcheck="false" />
-      </label>
-      <div class="fields-row">
+
+      <div class="fields post-only">
         <label>
-          시리즈 <span class="hint-inline">새 시리즈는 src/lib/series.ts에 추가</span>
-          <select id="f-series">
-            <option value="">— 없음 —</option>
-            {SERIES_KEYS.map((key) => <option value={key}>{SERIES[key].title}</option>)}
-          </select>
+          제목
+          <input type="text" id="f-title" required />
         </label>
         <label>
-          몇 편
-          <input type="number" id="f-series-order" min="1" step="1" placeholder="1" />
+          요약 (목록/RSS 노출)
+          <input type="text" id="f-description" required />
+        </label>
+        <div class="fields-row">
+          <label>
+            날짜
+            <input type="date" id="f-date" required />
+          </label>
+          <label>
+            카테고리
+            <select id="f-category">
+              {CATEGORY_KEYS.map((key) => <option value={key}>{CATEGORIES[key].label}</option>)}
+            </select>
+          </label>
+        </div>
+        <label>
+          URL 슬러그 <span class="hint-inline">비워두면 제목에서 자동 생성 (한글 제목은 자동 생성이 안 되니 직접 입력)</span>
+          <input type="text" id="f-slug" placeholder="ai-rewrite-prompt" spellcheck="false" />
+        </label>
+        <div class="fields-row">
+          <label>
+            시리즈 <span class="hint-inline">새 시리즈는 src/lib/series.ts에 추가</span>
+            <select id="f-series">
+              <option value="">— 없음 —</option>
+              {SERIES_KEYS.map((key) => <option value={key}>{SERIES[key].title}</option>)}
+            </select>
+          </label>
+          <label>
+            몇 편
+            <input type="number" id="f-series-order" min="1" step="1" placeholder="1" />
+          </label>
+        </div>
+        <label>
+          태그 (쉼표로 구분)
+          <input type="text" id="f-tags" placeholder="kotlin, coroutine" />
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="f-draft" />
+          초안으로 저장 (배포에서 제외)
         </label>
       </div>
-      <label>
-        태그 (쉼표로 구분)
-        <input type="text" id="f-tags" placeholder="kotlin, coroutine" />
-      </label>
-      <label class="checkbox">
-        <input type="checkbox" id="f-draft" />
-        초안으로 저장 (배포에서 제외)
-      </label>
-    </div>
 
-    <div class="toolbar post-only" role="toolbar" aria-label="서식">
-      <button type="button" data-action="bold" title="굵게"><strong>B</strong></button>
-      <button type="button" data-action="h2" title="큰 제목">H2</button>
-      <button type="button" data-action="h3" title="중간 제목">H3</button>
-      <button type="button" data-action="h4" title="작은 제목">H4</button>
-      <button type="button" data-action="code-inline" title="인라인 코드">{'`code`'}</button>
-      <button type="button" data-action="code-block" title="코드 블록">{'```'}</button>
-      <button type="button" data-action="paragraph" title="문단 나누기">¶</button>
-      <button type="button" id="image-btn" title="이미지 삽입">🖼 이미지</button>
-      <input type="file" id="image-input" accept="image/*" hidden />
-      <button type="button" id="youtube-btn" title="유튜브 영상 삽입">▶ 유튜브</button>
-      <button type="button" id="mermaid-btn" title="Mermaid 다이어그램 삽입">◇ 다이어그램</button>
-      <button type="button" id="link-preview-btn" title="링크 미리보기 카드 삽입">🔗 링크 미리보기</button>
-    </div>
+      <div class="toolbar post-only" role="toolbar" aria-label="서식">
+        <button type="button" data-action="bold" title="굵게"><strong>B</strong></button>
+        <button type="button" data-action="h2" title="큰 제목">H2</button>
+        <button type="button" data-action="h3" title="중간 제목">H3</button>
+        <button type="button" data-action="h4" title="작은 제목">H4</button>
+        <button type="button" data-action="code-inline" title="인라인 코드">{'`code`'}</button>
+        <button type="button" data-action="code-block" title="코드 블록">{'```'}</button>
+        <button type="button" data-action="paragraph" title="문단 나누기">¶</button>
+        <button type="button" id="image-btn" title="이미지 삽입">🖼 이미지</button>
+        <input type="file" id="image-input" accept="image/*" hidden />
+        <button type="button" id="youtube-btn" title="유튜브 영상 삽입">▶ 유튜브</button>
+        <button type="button" id="mermaid-btn" title="Mermaid 다이어그램 삽입">◇ 다이어그램</button>
+        <button type="button" id="link-preview-btn" title="링크 미리보기 카드 삽입">🔗 링크 미리보기</button>
+      </div>
 
-    <textarea id="f-body" rows="20" placeholder="마크다운으로 본문을 작성하세요…"></textarea>
+      <textarea id="f-body" rows="20" placeholder="마크다운으로 본문을 작성하세요…"></textarea>
 
-    <p class="counter muted" id="body-count" aria-live="polite">0자</p>
+      <p class="counter muted" id="body-count" aria-live="polite">0자</p>
 
-    <div class="publish-row">
-      <button type="button" id="publish" class="primary">발행하기</button>
-      <p class="status muted" id="publish-status"></p>
-    </div>
-  </section>
+      <div class="publish-row">
+        <button type="button" id="publish" class="primary">발행하기</button>
+        <p class="status muted" id="publish-status"></p>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
 
 <script>
   import { OWNER, REPO, BRANCH, TOKEN_KEY, API_ROOT, ghHeaders, validateToken } from '../lib/adminAuth';
+  import { todayISO, stampedPubDate, utf8ToBase64, yamlString, fileToBase64 } from '../lib/adminWrite';
 
   const gate = document.getElementById('gate') as HTMLElement;
   const gateForm = document.getElementById('gate-form') as HTMLFormElement;
@@ -212,32 +217,9 @@ const REPO = 'dltmddyd321.github.io';
   }
   bodyTextarea.addEventListener('input', updateBodyCount);
 
-  function todayISO(): string {
-    const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  }
   dateInput.value = todayISO();
 
-  /**
-   * Stamps the chosen date with the current UTC time-of-day. The time exists
-   * purely so two posts published on the same day still sort newest-first —
-   * without it their pubDates are identical and the feed falls back to
-   * filename order. Deliberately UTC time-of-day pinned to the *selected*
-   * date, so the UTC calendar date always matches what was picked and the
-   * rendered date (which formats via toISOString) can never drift a day.
-   */
-  function stampedPubDate(dateValue: string): string {
-    const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const time = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}:${pad(now.getUTCSeconds())}`;
-    return `${dateValue}T${time}Z`;
-  }
 
-  // btoa only handles latin1, so UTF-8 text (Korean) has to be escaped first.
-  function utf8ToBase64(str: string): string {
-    return btoa(unescape(encodeURIComponent(str)));
-  }
 
   // Mirror of utf8ToBase64, for reading a post back out of the Contents API.
   function base64ToUtf8(b64: string): string {
@@ -313,9 +295,6 @@ const REPO = 'dltmddyd321.github.io';
     return `post-${Date.now()}`;
   }
 
-  function yamlString(value: string): string {
-    return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
-  }
 
   // Link-preview data comes from a third-party page's own metadata — never
   // trust it enough to drop straight into the raw HTML the post body allows.
@@ -611,13 +590,7 @@ const REPO = 'dltmddyd321.github.io';
     imageBtn.disabled = true;
     imageBtn.textContent = '업로드 중…';
     try {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-      });
-      const base64 = dataUrl.split(',')[1];
+      const base64 = await fileToBase64(file);
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
       const uploadName = `${Date.now()}-${safeName}`;
       const path = `public/uploads/${uploadName}`;
@@ -851,22 +824,6 @@ const REPO = 'dltmddyd321.github.io';
 </script>
 
 <style>
-
-
-
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 0;
-    padding: 24px;
-    margin-bottom: 24px;
-  }
-
-  .panel h2 {
-    margin: 0 0 12px;
-    font-size: 1.1rem;
-  }
-
   #gate-form {
     display: flex;
     gap: 10px;
@@ -876,29 +833,6 @@ const REPO = 'dltmddyd321.github.io';
   #gate-form input {
     flex: 1;
     min-width: 0;
-  }
-
-  .editor-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
-    font-size: 0.85rem;
-  }
-
-  .linklike {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    text-decoration: underline;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-family: var(--font-sans);
-    padding: 0;
-  }
-
-  .linklike:hover {
-    color: var(--accent);
   }
 
   .kind-row {
@@ -951,64 +885,6 @@ const REPO = 'dltmddyd321.github.io';
     color: var(--text-muted);
   }
 
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-bottom: 20px;
-  }
-
-  .fields-row {
-    display: flex;
-    gap: 14px;
-  }
-
-  .fields-row label {
-    flex: 1;
-  }
-
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-  }
-
-  label.checkbox {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-  }
-
-  input[type='text'],
-  input[type='password'],
-  input[type='date'],
-  input[type='number'],
-  select,
-  textarea {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 0;
-    padding: 8px 10px;
-    color: var(--text);
-    font-family: var(--font-sans);
-    font-size: 0.95rem;
-  }
-
-  input:focus,
-  select:focus,
-  textarea:focus {
-    outline: none;
-    border-color: var(--accent-line);
-  }
-
-  input[type='checkbox'] {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--accent);
-  }
-
   .toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -1038,51 +914,10 @@ const REPO = 'dltmddyd321.github.io';
     font-size: 0.9rem;
   }
 
-  input[readonly] {
-    color: var(--text-muted);
-    cursor: not-allowed;
-  }
-
-  .hint-inline {
-    font-weight: 400;
-    font-size: 0.72rem;
-    color: var(--text-muted);
-  }
-
   .counter {
     margin: 6px 0 0;
     text-align: right;
     font-size: 0.74rem;
   }
 
-  .publish-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-top: 16px;
-  }
-
-  button.primary {
-    background: var(--accent);
-    color: var(--bg);
-    border: none;
-    border-radius: 0;
-    padding: 10px 20px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  button.primary:hover {
-    opacity: 0.9;
-  }
-
-  button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  .status {
-    font-size: 0.82rem;
-    margin: 0;
-  }
 </style>

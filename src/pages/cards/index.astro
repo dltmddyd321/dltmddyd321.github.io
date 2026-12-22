@@ -24,15 +24,26 @@ const decks = (await getCollection('cards', ({ data }) => !data.draft)).sort(
     {decks.length === 0 && <p class="muted">아직 카드뉴스가 없습니다.</p>}
     {decks.map((deck) => (
       <a class="deck" href={`/cards/${deck.id}`}>
-        <img
-          class="cover"
-          src={`/cards/${deck.id}/${deck.data.slides[0].image}`}
-          alt={deck.data.title}
-          width="1080"
-          height="1350"
-          loading="lazy"
-          decoding="async"
-        />
+        <span class="cover-wrap">
+          <img
+            class="cover"
+            src={`/cards/${deck.id}/${deck.data.slides[0].image}`}
+            alt={deck.data.title}
+            width="1080"
+            height="1350"
+            loading="lazy"
+            decoding="async"
+          />
+          {deck.data.slides.some((slide) => slide.video) ? (
+            <span class="badge" aria-label="영상 포함">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8Z" /></svg>
+            </span>
+          ) : deck.data.slides.length > 1 && (
+            <span class="badge" aria-label="여러 장">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="4.5" width="9" height="9" rx="1.5" /><path d="M5 2.5h7a1.5 1.5 0 0 1 1.5 1.5v7" /></svg>
+            </span>
+          )}
+        </span>
         <span class="meta">
           <span class="topic">$ {deck.data.topic}</span>
           <span class="title">{deck.data.title}</span>
@@ -58,16 +69,31 @@ const decks = (await getCollection('cards', ({ data }) => !data.draft)).sort(
     text-decoration: none;
   }
 
+  .cover-wrap {
+    position: relative;
+    display: block;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: inline-flex;
+    color: var(--media-ink);
+    filter: drop-shadow(0 1px 2px var(--media-scrim));
+  }
+
   .cover {
+    display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 5;
     border-radius: 0.5rem;
     border: 1px solid var(--border);
-    transition: transform 200ms var(--ease-out);
   }
 
-  .deck:hover .cover {
+  .deck:hover .cover-wrap {
     transform: translateY(-3px);
   }
 

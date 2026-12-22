@@ -1,0 +1,370 @@
+---
+interface Props {
+  base: string;
+  title: string;
+  slides: { image: string; video?: string }[];
+}
+
+const { base, title, slides } = Astro.props;
+const total = slides.length;
+---
+
+<div class="carousel" data-carousel>
+  <div class="stage">
+    <div class="track" tabindex="0" aria-label={`${title} 카드 ${total}장`} aria-roledescription="carousel">
+      {slides.map((slide, index) => (
+        <figure class="slide" aria-label={`${index + 1} / ${total}`}>
+          {slide.video ? (
+            <video
+              src={`${base}/${slide.video}`}
+              poster={`${base}/${slide.image}`}
+              width="1080"
+              height="1350"
+              muted
+              loop
+              playsinline
+              preload="none"
+            />
+          ) : (
+            <img
+              src={`${base}/${slide.image}`}
+              alt={`${title} ${index + 1}번째 카드`}
+              width="1080"
+              height="1350"
+              loading={index < 2 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          )}
+        </figure>
+      ))}
+    </div>
+
+    {total > 1 && (
+      <span class="count" aria-live="polite"><span data-current>1</span>/{total}</span>
+    )}
+
+    {total > 1 && (
+      <>
+        <button type="button" class="media-btn nav prev" data-step="-1" aria-label="이전 카드" hidden>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+        </button>
+        <button type="button" class="media-btn nav next" data-step="1" aria-label="다음 카드">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+        </button>
+      </>
+    )}
+
+    <div class="corner">
+      <button type="button" class="media-btn" data-mute aria-label="소리 켜기" aria-pressed="false" hidden>
+        <svg data-muted width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6v4h2.5L8.5 13V3L5 6Z" /><path d="m11 6 3.5 4M14.5 6 11 10" /></svg>
+        <svg data-sound width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M2.5 6v4h2.5L8.5 13V3L5 6Z" /><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.8a6 6 0 0 1 0 8.4" /></svg>
+      </button>
+      <button type="button" class="media-btn" data-expand aria-label="전체 화면으로 보기">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" /></svg>
+      </button>
+    </div>
+
+    <button type="button" class="media-btn close" data-close aria-label="전체 화면 닫기" hidden>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9" /></svg>
+    </button>
+  </div>
+
+  {total > 1 && (
+    <div class="dots" aria-hidden="true">
+      {slides.map((_, index) => <span class:list={['dot', { 'is-on': index === 0 }]} />)}
+    </div>
+  )}
+</div>
+
+<script>
+  for (const carousel of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+    const track = carousel.querySelector<HTMLElement>('.track');
+    if (!track) continue;
+    const slides = Array.from(track.querySelectorAll<HTMLElement>('.slide'));
+    const videos = Array.from(track.querySelectorAll<HTMLVideoElement>('video'));
+    const current = carousel.querySelector<HTMLElement>('[data-current]');
+    const dots = Array.from(carousel.querySelectorAll<HTMLElement>('.dot'));
+    const prevBtn = carousel.querySelector<HTMLButtonElement>('.prev');
+    const nextBtn = carousel.querySelector<HTMLButtonElement>('.next');
+    const muteBtn = carousel.querySelector<HTMLButtonElement>('[data-mute]');
+    const expandBtn = carousel.querySelector<HTMLButtonElement>('[data-expand]');
+    const closeBtn = carousel.querySelector<HTMLButtonElement>('[data-close]');
+    let index = 0;
+    let muted = true;
+    let settling = false;
+
+    const show = (target: number, behavior: ScrollBehavior = 'smooth') => {
+      const clamped = Math.max(0, Math.min(slides.length - 1, target));
+      track.scrollTo({ left: clamped * track.clientWidth, behavior });
+    };
+
+    const select = (selected: number) => {
+      index = selected;
+      if (current) current.textContent = String(index + 1);
+      dots.forEach((dot, dotIndex) => dot.classList.toggle('is-on', dotIndex === index));
+      if (prevBtn) prevBtn.hidden = index === 0;
+      if (nextBtn) nextBtn.hidden = index === slides.length - 1;
+      if (muteBtn) muteBtn.hidden = !slides[index].querySelector('video');
+    };
+
+    carousel.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+      button.addEventListener('click', () => show(index + Number(button.dataset.step)));
+    });
+
+    track.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') show(index + 1);
+      else if (event.key === 'ArrowLeft') show(index - 1);
+      else return;
+      event.preventDefault();
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const video = entry.target.querySelector('video');
+          if (!entry.isIntersecting) {
+            video?.pause();
+            continue;
+          }
+          if (!settling) select(slides.indexOf(entry.target as HTMLElement));
+          video?.play().catch(() => {});
+        }
+      },
+      { root: track, threshold: 0.6 },
+    );
+    slides.forEach((slide) => observer.observe(slide));
+
+
+    muteBtn?.addEventListener('click', () => {
+      muted = !muted;
+      videos.forEach((video) => {
+        video.muted = muted;
+      });
+      muteBtn.setAttribute('aria-pressed', String(!muted));
+      muteBtn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+      muteBtn.querySelector<SVGElement>('[data-muted]')?.toggleAttribute('hidden', !muted);
+      muteBtn.querySelector<SVGElement>('[data-sound]')?.toggleAttribute('hidden', muted);
+    });
+
+    const settleOn = (keep: number) => {
+      settling = true;
+      track.scrollLeft = keep * track.clientWidth;
+      requestAnimationFrame(() => {
+        track.scrollLeft = keep * track.clientWidth;
+        setTimeout(() => {
+          track.scrollLeft = keep * track.clientWidth;
+          settling = false;
+          select(keep);
+        }, 150);
+      });
+    };
+
+    const setFull = (full: boolean) => {
+      if (carousel.classList.contains('is-full') === full) return;
+      const keep = index;
+      carousel.classList.toggle('is-full', full);
+      document.documentElement.classList.toggle('media-locked', full);
+      if (expandBtn) expandBtn.hidden = full;
+      if (closeBtn) closeBtn.hidden = !full;
+      settleOn(keep);
+      if (full) {
+        track.focus({ preventScroll: true });
+        carousel.requestFullscreen?.().catch(() => {});
+      } else if (document.fullscreenElement === carousel) {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+
+    expandBtn?.addEventListener('click', () => setFull(true));
+    closeBtn?.addEventListener('click', () => setFull(false));
+    carousel.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setFull(false);
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) setFull(false);
+    });
+  }
+</script>
+
+<style>
+  .carousel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .stage {
+    position: relative;
+  }
+
+  .track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--media-backdrop);
+    outline-offset: 4px;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .slide {
+    flex: 0 0 100%;
+    margin: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    aspect-ratio: 4 / 5;
+  }
+
+  .slide img,
+  .slide video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .media-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--media-scrim);
+    color: var(--media-ink);
+    cursor: pointer;
+    transition: transform 150ms var(--ease-out);
+  }
+
+  .media-btn:active {
+    transform: scale(0.92);
+  }
+
+  .media-btn[hidden] {
+    display: none;
+  }
+
+  .count {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: var(--media-scrim);
+    color: var(--media-ink);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  .nav {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .prev {
+    left: 0.75rem;
+  }
+
+  .next {
+    right: 0.75rem;
+  }
+
+  .corner {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .close {
+    position: absolute;
+    top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    left: calc(0.75rem + env(safe-area-inset-left, 0px));
+  }
+
+  .dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+
+  .dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--text-faint);
+    transition: background 150ms var(--ease-out);
+  }
+
+  .dot.is-on {
+    background: var(--text);
+  }
+
+  @media (hover: none) {
+    .nav {
+      display: none;
+    }
+  }
+
+  .carousel.is-full {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    gap: 0;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    background: var(--media-backdrop);
+  }
+
+  .is-full .stage {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .is-full .track {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+  }
+
+  .is-full .slide {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+
+  .is-full .slide img,
+  .is-full .slide video {
+    object-fit: contain;
+  }
+
+  .is-full .count {
+    top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    right: calc(0.75rem + env(safe-area-inset-right, 0px));
+  }
+
+  .is-full .dot {
+    background: var(--media-dot);
+  }
+
+  .is-full .dot.is-on {
+    background: var(--media-ink);
+  }
+
+  :global(html.media-locked) {
+    overflow: hidden;
+  }
+</style>

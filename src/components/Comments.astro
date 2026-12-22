@@ -1,0 +1,51 @@
+---
+import { GISCUS } from '../lib/site';
+
+const giscusEnabled = GISCUS.repoId !== 'CHANGE_ME' && GISCUS.categoryId !== 'CHANGE_ME';
+---
+
+{giscusEnabled && (
+  <section class="comments" data-pagefind-ignore>
+    <h2 class="comments-title">Comments</h2>
+    <script
+      is:inline
+      src="https://giscus.app/client.js"
+      data-repo={GISCUS.repo}
+      data-repo-id={GISCUS.repoId}
+      data-category={GISCUS.category}
+      data-category-id={GISCUS.categoryId}
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="bottom"
+      data-theme="preferred_color_scheme"
+      id="giscus-script"
+      data-lang="ko"
+      crossorigin="anonymous"
+      async
+    />
+    <script is:inline>
+      (() => {
+        const giscus = document.getElementById('giscus-script');
+        const theme = document.documentElement.dataset.theme;
+        if (giscus && theme) giscus.setAttribute('data-theme', theme);
+        window.addEventListener('themechange', (event) => {
+          const frame = document.querySelector('iframe.giscus-frame');
+          frame?.contentWindow?.postMessage(
+            { giscus: { setConfig: { theme: event.detail } } },
+            'https://giscus.app',
+          );
+        });
+      })();
+    </script>
+  </section>
+)}
+
+<style>
+  .comments-title {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+    line-height: 1.75rem;
+  }
+</style>

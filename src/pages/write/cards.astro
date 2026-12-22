@@ -1,0 +1,458 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/admin.css';
+---
+
+<BaseLayout title="Write Cards" description="카드뉴스 올리기 (관리자 전용)." noindex>
+  <div class="admin">
+    <section class="hero">
+      <p class="kicker"><a href="/write">Write</a> · Cards</p>
+      <h1>카드뉴스 올리기</h1>
+      <p class="muted">사진과 mp4를 순서대로 골라 올리면 파일 전체가 커밋 하나로 <code>main</code>에 들어갑니다.</p>
+    </section>
+
+    <section id="gate" class="panel" hidden>
+      <h2>로그인 필요</h2>
+      <p class="muted"><a href="/write">/write</a>에서 토큰으로 로그인한 뒤 다시 와 주세요.</p>
+    </section>
+
+    <section id="editor" class="panel" hidden>
+      <div class="editor-topbar">
+        <span class="muted" id="whoami"></span>
+        <a class="linklike" href="/cards" target="_blank" rel="noopener">카드뉴스 목록 ↗</a>
+      </div>
+
+      <div class="fields">
+        <label>
+          제목
+          <input type="text" id="f-title" required />
+        </label>
+        <label>
+          요약 (목록·검색 노출)
+          <input type="text" id="f-description" required />
+        </label>
+        <div class="fields-row">
+          <label>
+            날짜
+            <input type="date" id="f-date" required />
+          </label>
+          <label>
+            주제 <span class="hint-inline">목록에 $ 주제로 표시</span>
+            <input type="text" id="f-topic" placeholder="muse" required />
+          </label>
+        </div>
+        <label>
+          URL 슬러그 <span class="hint-inline">영문 소문자·숫자·하이픈, 파일 이름에도 쓰임</span>
+          <input type="text" id="f-slug" placeholder="muse-collections" spellcheck="false" required />
+        </label>
+        <div class="fields-row">
+          <label>
+            인스타그램 링크 <span class="hint-inline">선택</span>
+            <input type="url" id="f-instagram" placeholder="https://www.instagram.com/p/..." />
+          </label>
+          <label>
+            관련 글 슬러그 <span class="hint-inline">선택</span>
+            <input type="text" id="f-related" placeholder="agent-office-ai-agents-as-office-staff" spellcheck="false" />
+          </label>
+        </div>
+        <label>
+          캡션
+          <textarea id="f-caption" rows="6" placeholder="인스타그램에 쓴 캡션을 그대로 붙여 넣으세요"></textarea>
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="f-draft" />
+          초안으로 저장 (배포에서 제외)
+        </label>
+      </div>
+
+      <div class="slides-head">
+        <span>슬라이드 <span class="hint-inline" id="slide-count">0장</span></span>
+        <button type="button" class="pill" id="add-files">사진·mp4 추가</button>
+        <input type="file" id="file-input" accept="image/*,video/mp4" multiple hidden />
+      </div>
+      <p class="hint-inline">파일 이름 순서로 추가됩니다. mp4는 첫 장면을 대표 이미지로 만들어 함께 올립니다.</p>
+      <ol class="slide-list" id="slide-list"></ol>
+
+      <div class="publish-row">
+        <button type="button" id="publish" class="primary">올리기</button>
+        <p class="status muted" id="publish-status"></p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { OWNER, REPO, BRANCH, TOKEN_KEY, API_ROOT, ghHeaders, validateToken } from '../../lib/adminAuth';
+  import { todayISO, stampedPubDate, yamlString, fileToBase64 } from '../../lib/adminWrite';
+
+  const VIDEO_WARN_BYTES = 20 * 1024 * 1024;
+  const VIDEO_MAX_BYTES = 90 * 1024 * 1024;
+
+  interface Slide {
+    file: File;
+    isVideo: boolean;
+    preview: string;
+  }
+
+  const gate = document.getElementById('gate') as HTMLElement;
+  const editor = document.getElementById('editor') as HTMLElement;
+  const whoami = document.getElementById('whoami') as HTMLElement;
+  const titleInput = document.getElementById('f-title') as HTMLInputElement;
+  const descriptionInput = document.getElementById('f-description') as HTMLInputElement;
+  const dateInput = document.getElementById('f-date') as HTMLInputElement;
+  const topicInput = document.getElementById('f-topic') as HTMLInputElement;
+  const slugInput = document.getElementById('f-slug') as HTMLInputElement;
+  const instagramInput = document.getElementById('f-instagram') as HTMLInputElement;
+  const relatedInput = document.getElementById('f-related') as HTMLInputElement;
+  const captionInput = document.getElementById('f-caption') as HTMLTextAreaElement;
+  const draftCheckbox = document.getElementById('f-draft') as HTMLInputElement;
+  const addFilesBtn = document.getElementById('add-files') as HTMLButtonElement;
+  const fileInput = document.getElementById('file-input') as HTMLInputElement;
+  const slideList = document.getElementById('slide-list') as HTMLOListElement;
+  const slideCount = document.getElementById('slide-count') as HTMLElement;
+  const publishBtn = document.getElementById('publish') as HTMLButtonElement;
+  const publishStatus = document.getElementById('publish-status') as HTMLElement;
+
+  let slides: Slide[] = [];
+  dateInput.value = todayISO();
+
+  async function start() {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) {
+      gate.hidden = false;
+      return;
+    }
+    try {
+      const login = await validateToken(token);
+      whoami.textContent = `@${login}로 로그인됨`;
+      editor.hidden = false;
+    } catch {
+      gate.hidden = false;
+    }
+  }
+  start();
+
+  function renderSlides() {
+    slideCount.textContent = `${slides.length}장`;
+    slideList.replaceChildren(
+      ...slides.map((slide, index) => {
+        const item = document.createElement('li');
+        item.className = 'slide-item';
+
+        const media = slide.isVideo ? document.createElement('video') : document.createElement('img');
+        media.src = slide.preview;
+        media.className = 'slide-thumb';
+        if (media instanceof HTMLVideoElement) {
+          media.muted = true;
+          media.preload = 'metadata';
+        } else {
+          media.alt = '';
+        }
+
+        const meta = document.createElement('span');
+        meta.className = 'slide-meta';
+        const sizeMb = (slide.file.size / 1024 / 1024).toFixed(1);
+        meta.textContent = `${index + 1}. ${slide.isVideo ? '영상' : '사진'} · ${sizeMb}MB`;
+        if (slide.isVideo && slide.file.size > VIDEO_WARN_BYTES) meta.classList.add('is-heavy');
+
+        const controls = document.createElement('span');
+        controls.className = 'slide-controls';
+        const makeButton = (label: string, aria: string, disabled: boolean, onClick: () => void) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'pill';
+          button.textContent = label;
+          button.setAttribute('aria-label', aria);
+          button.disabled = disabled;
+          button.addEventListener('click', onClick);
+          return button;
+        };
+        controls.append(
+          makeButton('←', '앞으로', index === 0, () => move(index, -1)),
+          makeButton('→', '뒤로', index === slides.length - 1, () => move(index, 1)),
+          makeButton('✕', '빼기', false, () => remove(index)),
+        );
+
+        item.append(media, meta, controls);
+        return item;
+      }),
+    );
+  }
+
+  function move(index: number, step: number) {
+    const target = index + step;
+    const next = [...slides];
+    [next[index], next[target]] = [next[target], next[index]];
+    slides = next;
+    renderSlides();
+  }
+
+  function remove(index: number) {
+    URL.revokeObjectURL(slides[index].preview);
+    slides = slides.filter((_, slideIndex) => slideIndex !== index);
+    renderSlides();
+  }
+
+  addFilesBtn.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', () => {
+    const picked = Array.from(fileInput.files ?? []).sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true }),
+    );
+    const tooBig = picked.filter((file) => file.type.startsWith('video/') && file.size > VIDEO_MAX_BYTES);
+    const accepted = picked.filter((file) => !tooBig.includes(file));
+    slides = [
+      ...slides,
+      ...accepted.map((file) => ({
+        file,
+        isVideo: file.type.startsWith('video/'),
+        preview: URL.createObjectURL(file),
+      })),
+    ];
+    publishStatus.textContent = tooBig.length
+      ? `90MB가 넘는 영상은 뺐습니다: ${tooBig.map((file) => file.name).join(', ')}`
+      : '';
+    fileInput.value = '';
+    renderSlides();
+  });
+
+  function firstFrame(file: File): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement('video');
+      const url = URL.createObjectURL(file);
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.src = url;
+      video.addEventListener('error', () => reject(new Error('video-decode')), { once: true });
+      video.addEventListener('loadeddata', () => {
+        video.currentTime = Math.min(0.1, video.duration || 0);
+      }, { once: true });
+      video.addEventListener('seeked', () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d')?.drawImage(video, 0, 0);
+        canvas.toBlob((blob) => {
+          URL.revokeObjectURL(url);
+          if (blob) resolve(blob);
+          else reject(new Error('poster-encode'));
+        }, 'image/jpeg', 0.9);
+      }, { once: true });
+    });
+  }
+
+  function imageExtension(file: File): string {
+    const fromName = file.name.split('.').pop()?.toLowerCase() ?? '';
+    if (fromName === 'jpeg') return 'jpg';
+    if (['jpg', 'png', 'webp', 'gif', 'avif'].includes(fromName)) return fromName;
+    return file.type === 'image/png' ? 'png' : 'jpg';
+  }
+
+  async function github<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
+    const res = await fetch(`${API_ROOT}/repos/${OWNER}/${REPO}/${path}`, {
+      ...init,
+      headers: { ...ghHeaders(token), 'Content-Type': 'application/json' },
+    });
+    if (!res.ok) throw new Error(`http-${res.status}`);
+    return (await res.json()) as T;
+  }
+
+  async function commitFiles(token: string, files: { path: string; blob: Blob }[], message: string) {
+    const tree: { path: string; mode: '100644'; type: 'blob'; sha: string }[] = [];
+    for (const [index, file] of files.entries()) {
+      publishStatus.textContent = `파일 올리는 중 ${index + 1}/${files.length}…`;
+      const blob = await github<{ sha: string }>(token, 'git/blobs', {
+        method: 'POST',
+        body: JSON.stringify({ content: await fileToBase64(file.blob), encoding: 'base64' }),
+      });
+      tree.push({ path: file.path, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+
+    publishStatus.textContent = '커밋 만드는 중…';
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const ref = await github<{ object: { sha: string } }>(token, `git/ref/heads/${BRANCH}`);
+      const head = await github<{ tree: { sha: string } }>(token, `git/commits/${ref.object.sha}`);
+      const newTree = await github<{ sha: string }>(token, 'git/trees', {
+        method: 'POST',
+        body: JSON.stringify({ base_tree: head.tree.sha, tree }),
+      });
+      const commit = await github<{ sha: string }>(token, 'git/commits', {
+        method: 'POST',
+        body: JSON.stringify({ message, tree: newTree.sha, parents: [ref.object.sha] }),
+      });
+      try {
+        await github(token, `git/refs/heads/${BRANCH}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ sha: commit.sha }),
+        });
+        return;
+      } catch (err) {
+        if (!(err instanceof Error) || err.message !== 'http-422') throw err;
+      }
+    }
+    throw new Error('ref-conflict');
+  }
+
+  publishBtn.addEventListener('click', async () => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) {
+      gate.hidden = false;
+      editor.hidden = true;
+      return;
+    }
+
+    const title = titleInput.value.trim();
+    const description = descriptionInput.value.trim();
+    const topic = topicInput.value.trim();
+    const slug = slugInput.value.trim().toLowerCase();
+    const instagram = instagramInput.value.trim();
+    const related = relatedInput.value.trim();
+    const caption = captionInput.value.trim();
+
+    if (!title || !description || !topic) {
+      publishStatus.textContent = '제목, 요약, 주제는 필수입니다.';
+      return;
+    }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      publishStatus.textContent = '슬러그는 영문 소문자·숫자·하이픈만 쓸 수 있습니다.';
+      return;
+    }
+    if (instagram && !/^https:\/\/\S+$/.test(instagram)) {
+      publishStatus.textContent = '인스타그램 링크는 https://로 시작해야 합니다.';
+      return;
+    }
+    if (related && !/^[a-z0-9-]+$/.test(related)) {
+      publishStatus.textContent = '관련 글 슬러그는 영문 소문자·숫자·하이픈만 쓸 수 있습니다.';
+      return;
+    }
+    if (slides.length === 0) {
+      publishStatus.textContent = '슬라이드를 한 장 이상 추가해 주세요.';
+      return;
+    }
+
+    publishBtn.disabled = true;
+    try {
+      const exists = await fetch(`${API_ROOT}/repos/${OWNER}/${REPO}/contents/src/content/cards/${slug}.md`, {
+        headers: ghHeaders(token),
+      });
+      if (exists.ok) {
+        publishStatus.textContent = `이미 같은 슬러그(${slug})의 카드뉴스가 있습니다.`;
+        return;
+      }
+
+      const files: { path: string; blob: Blob }[] = [];
+      const slideLines: string[] = [];
+      for (const [index, slide] of slides.entries()) {
+        const name = `${slug}-${String(index + 1).padStart(2, '0')}`;
+        if (slide.isVideo) {
+          publishStatus.textContent = `영상 대표 이미지 만드는 중 ${index + 1}/${slides.length}…`;
+          const poster = await firstFrame(slide.file);
+          files.push({ path: `public/cards/${slug}/${name}.jpg`, blob: poster });
+          files.push({ path: `public/cards/${slug}/${name}.mp4`, blob: slide.file });
+          slideLines.push(`  - { image: ${name}.jpg, video: ${name}.mp4 }`);
+        } else {
+          const fileName = `${name}.${imageExtension(slide.file)}`;
+          files.push({ path: `public/cards/${slug}/${fileName}`, blob: slide.file });
+          slideLines.push(`  - { image: ${fileName} }`);
+        }
+      }
+
+      const frontmatter = [
+        '---',
+        `title: ${yamlString(title)}`,
+        `description: ${yamlString(description)}`,
+        `pubDate: ${stampedPubDate(dateInput.value)}`,
+        `topic: ${yamlString(topic)}`,
+        ...(instagram ? [`instagram: ${yamlString(instagram)}`] : []),
+        ...(related ? [`relatedPost: ${related}`] : []),
+        ...(draftCheckbox.checked ? ['draft: true'] : []),
+        'slides:',
+        ...slideLines,
+        '---',
+      ];
+      const markdown = `${frontmatter.join('\n')}\n\n${caption}\n`;
+      files.push({
+        path: `src/content/cards/${slug}.md`,
+        blob: new Blob([markdown], { type: 'text/markdown' }),
+      });
+
+      await commitFiles(token, files, `feat: add card deck "${title}"`);
+      publishStatus.textContent = '';
+      const done = document.createElement('a');
+      done.href = `/cards/${slug}`;
+      done.textContent = `올렸습니다. 배포가 끝나면(1~2분) /cards/${slug}에서 보입니다.`;
+      publishStatus.append(done);
+      slides.forEach((slide) => URL.revokeObjectURL(slide.preview));
+      slides = [];
+      renderSlides();
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : 'unknown';
+      publishStatus.textContent =
+        reason === 'http-401'
+          ? '토큰이 만료되었습니다. /write에서 다시 로그인해 주세요.'
+          : reason === 'ref-conflict'
+            ? '다른 커밋과 겹쳤습니다. 잠시 후 다시 올려 주세요.'
+            : reason === 'video-decode' || reason === 'poster-encode'
+              ? '영상의 첫 장면을 읽지 못했습니다. 다른 브라우저에서 시도해 주세요.'
+              : `올리기 실패 (${reason}).`;
+    } finally {
+      publishBtn.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .kicker a {
+    color: inherit;
+  }
+
+  .slides-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .slide-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 14px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .slide-list :global(.slide-item) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .slide-list :global(.slide-thumb) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: var(--media-backdrop);
+  }
+
+  .slide-list :global(.slide-meta) {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .slide-list :global(.slide-meta.is-heavy) {
+    color: var(--danger);
+  }
+
+  .slide-list :global(.slide-controls) {
+    display: flex;
+    gap: 4px;
+  }
+</style>
