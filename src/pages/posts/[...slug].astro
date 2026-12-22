@@ -1,6 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
+import { relatedPosts } from '../../lib/related';
+
+const RELATED_COUNT = 3;
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
@@ -12,6 +15,7 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+const posts = await getCollection('posts', ({ data }) => !data.draft);
 ---
 
 <PostLayout
@@ -24,6 +28,7 @@ const { Content, headings } = await render(post);
   slug={post.id}
   series={post.data.series}
   headings={headings}
+  related={relatedPosts(post, posts, RELATED_COUNT)}
   sourcePath={`src/content/posts/${post.id}.md`}
 >
   <Content />

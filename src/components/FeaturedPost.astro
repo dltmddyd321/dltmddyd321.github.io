@@ -13,7 +13,7 @@ const { post } = Astro.props;
 const { title, description, pubDate, category, tags } = post.data;
 ---
 
-<a class="featured" href={`/posts/${post.id}`} data-reveal-item>
+<a class="featured" href={`/posts/${post.id}`}>
   <div class="body">
     <div class="meta">
       <span>{categoryLabel(category)}</span>
@@ -27,7 +27,14 @@ const { title, description, pubDate, category, tags } = post.data;
     </div>
   </div>
   <div class="art">
-    <Cover slug={post.id} category={category} tags={tags} image={firstImage(post.body)} />
+    <Cover
+      slug={post.id}
+      category={category}
+      tags={tags}
+      image={firstImage(post.body)}
+      sizes="(min-width: 72rem) 35rem, (min-width: 64rem) 50vw, 100vw"
+      priority
+    />
   </div>
 </a>
 

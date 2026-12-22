@@ -5,6 +5,8 @@ import { visit } from 'unist-util-visit';
 
 import sitemap from '@astrojs/sitemap';
 
+import { rehypeUploads } from './src/lib/media.mjs';
+
 /**
  * ```mermaid fenced code blocks would otherwise go through Shiki like any
  * other code sample, which loses the plain-text `.mermaid` structure the
@@ -85,6 +87,7 @@ export default defineConfig({
   },
   markdown: {
     remarkPlugins: [remarkMermaid],
+    rehypePlugins: [rehypeUploads],
     shikiConfig: {
       themes: { light: 'github-light', dark: 'github-dark' },
     },

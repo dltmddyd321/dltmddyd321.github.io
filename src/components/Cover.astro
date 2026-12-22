@@ -1,5 +1,6 @@
 ---
 import { categoryLabel } from '../lib/categories';
+import { stillImage } from '../lib/media.mjs';
 
 interface Props {
   slug: string;
@@ -8,9 +9,23 @@ interface Props {
   image?: string;
   /** Hover zoom only applies when the cover sits inside a link. */
   interactive?: boolean;
+  /** Rendered width of the photo, for picking a file size. */
+  sizes?: string;
+  /** The page's main image: skip lazy loading and fetch it first. */
+  priority?: boolean;
 }
 
-const { slug, category, tags = [], image, interactive = true } = Astro.props;
+const {
+  slug,
+  category,
+  tags = [],
+  image,
+  interactive = true,
+  sizes = '(min-width: 64rem) 22rem, (min-width: 48rem) 50vw, 100vw',
+  priority = false,
+} = Astro.props;
+
+const photo = image ? await stillImage(image, sizes) : undefined;
 
 const BEAMS = ['--beam-1', '--beam-2', '--beam-3', '--beam-4', '--beam-5', '--beam-6'];
 const MAX_LANES = 5;
@@ -108,8 +123,15 @@ const lanes = tags.slice(0, MAX_LANES).map((tag, index, all) => {
 ---
 
 <div class:list={['cover', { interactive, photo: image }]} data-cover aria-hidden="true">
-  {image ? (
-    <img class="art" src={image} alt="" loading="lazy" decoding="async" />
+  {photo ? (
+    <img
+      class="art"
+      {...photo}
+      alt=""
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      decoding="async"
+    />
   ) : (
   <div class="drift">
     {variant === 'comet' ? (

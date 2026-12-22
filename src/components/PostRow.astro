@@ -2,6 +2,7 @@
 import { categoryLabel } from '../lib/categories';
 import { seriesTitle } from '../lib/series';
 import { displayDate, isoDate } from '../lib/date';
+import { stillImage } from '../lib/media.mjs';
 
 interface Props {
   slug: string;
@@ -17,9 +18,11 @@ interface Props {
 
 const { slug, title, description, pubDate, category, tags = [], series, seriesOrder, image } =
   Astro.props;
+
+const thumbnail = image ? await stillImage(image, '(min-width: 48rem) 12rem, 6rem') : undefined;
 ---
 
-<article class:list={['row', { 'has-thumb': image }]}>
+<article class:list={['row', { 'has-thumb': thumbnail }]}>
   <time class="date" datetime={isoDate(pubDate)}>{displayDate(pubDate)}</time>
   <div class="body">
     <div class="meta">
@@ -38,9 +41,9 @@ const { slug, title, description, pubDate, category, tags = [], series, seriesOr
       </div>
     )}
   </div>
-  {image && (
+  {thumbnail && (
     <a class="thumb" href={`/posts/${slug}`} tabindex="-1" aria-hidden="true">
-      <img src={image} alt="" loading="lazy" decoding="async" />
+      <img {...thumbnail} alt="" loading="lazy" decoding="async" />
     </a>
   )}
 </article>

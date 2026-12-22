@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { getCollection } from 'astro:content';
 import Sidebar from '../components/Sidebar.astro';
 import { SITE, GOATCOUNTER_CODE } from '../lib/site';
 import { BUILD_ID } from '../lib/buildId';
@@ -20,6 +21,8 @@ interface Props {
   noindex?: boolean;
   /** Extra JSON-LD structured data for this page. */
   jsonLd?: Record<string, unknown>;
+  /** Share image path. Defaults to the site-wide one. */
+  ogImage?: string;
   /** Post-list pages get the profile/tags rail; reading pages stay full width. */
   withSidebar?: boolean;
 }
@@ -34,12 +37,18 @@ const {
   tags = [],
   noindex = false,
   jsonLd,
+  ogImage = SITE.ogImage,
   withSidebar = false,
 } = Astro.props;
 
 const pageTitle = fullTitle ?? (title ? `${title} · ${SITE.name}` : SITE.name);
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
-const ogImageUrl = new URL(SITE.ogImage, SITE.url).href;
+const ogImageUrl = new URL(ogImage, SITE.url).href;
+
+const publishedPosts = await getCollection('posts', ({ data }) => !data.draft);
+const navCategories = CATEGORY_KEYS.filter((key) =>
+  publishedPosts.some((post) => post.data.category === key),
+);
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
@@ -53,6 +62,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <script is:inline>
+      document.documentElement.dataset.js = '';
       try {
         const theme = localStorage.getItem('theme');
         if (theme === 'light' || theme === 'dark') {
@@ -92,6 +102,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     {publishedDate && (
       <meta property="article:published_time" content={publishedDate.toISOString()} />
     )}
@@ -118,11 +130,11 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     <div class="wrap">
       <nav class="site-nav" aria-label="주 메뉴">
         <a class="logo" href="/">{SITE.name}</a>
-        <ul>
+        <ul class="menu">
           <li>
             <a href="/posts" aria-current={isCurrent('/posts') ? 'page' : undefined}>Posts</a>
           </li>
-          {CATEGORY_KEYS.map((key) => (
+          {navCategories.map((key) => (
             <li>
               <a
                 href={`/category/${key}`}
@@ -310,6 +322,15 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 </script>
 
 <script>
+  const menu = document.querySelector<HTMLElement>('.site-nav .menu');
+  const currentItem = menu?.querySelector<HTMLElement>('[aria-current]');
+  if (menu && currentItem) {
+    const offset = currentItem.getBoundingClientRect().left - menu.getBoundingClientRect().left;
+    menu.scrollLeft = offset - (menu.clientWidth - currentItem.offsetWidth) / 2;
+  }
+</script>
+
+<script>
   const REVEAL_SELECTOR =
     '[data-reveal-item], .prose > :is(pre, table, figure, .mermaid, .phone-capture), .prose > p:has(> img)';
 
@@ -348,13 +369,12 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     position: sticky;
     top: 0;
     z-index: 5;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
     align-items: center;
-    gap: 1.5rem;
     height: var(--nav-height);
     padding: 0 max(1.125rem, env(safe-area-inset-right, 0px)) 0 max(1.125rem, env(safe-area-inset-left, 0px));
-    overflow-x: auto;
-    scrollbar-width: none;
     background: color-mix(in srgb, var(--bg) 92%, transparent);
     backdrop-filter: blur(40px) saturate(1.5);
     -webkit-backdrop-filter: blur(40px) saturate(1.5);
@@ -363,7 +383,16 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     line-height: 1.25rem;
   }
 
-  .site-nav::-webkit-scrollbar {
+  .site-nav .menu {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-inline: -1.125rem;
+    padding: 0.5rem 1.125rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-nav .menu::-webkit-scrollbar {
     display: none;
   }
 
@@ -372,7 +401,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   }
 
   .logo {
-    flex-shrink: 0;
+    justify-self: start;
     color: var(--text);
   }
 
@@ -400,7 +429,15 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   }
 
   .site-nav .away {
-    margin-left: auto;
+    gap: 0;
+    margin-right: -0.8125rem;
+  }
+
+  .site-nav .away li > :is(a, button) {
+    display: grid;
+    place-items: center;
+    min-width: 2.5rem;
+    height: 2.75rem;
   }
 
   .site-nav .away svg {
@@ -583,12 +620,17 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
 
   @media (min-width: 48rem) {
     .site-nav {
-      gap: 2rem;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      column-gap: 2rem;
       padding-inline: 1.5rem;
     }
 
-    .site-nav ul {
+    .site-nav .menu {
+      grid-row: 1;
+      grid-column: 2;
       gap: 1.5rem;
+      margin-inline: 0;
+      padding: 0;
     }
   }
 </style>

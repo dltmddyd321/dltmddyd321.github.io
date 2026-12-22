@@ -1,10 +1,4 @@
-@font-face {
-  font-family: 'Pretendard Variable';
-  font-weight: 45 920;
-  font-style: normal;
-  font-display: swap;
-  src: url('/fonts/PretendardVariable.woff2') format('woff2-variations');
-}
+@import './pretendard.css';
 
 /*
  * Rotating angle for the conic "beam" border. Registered so it can be
@@ -51,7 +45,7 @@
   --max-width: 72rem;
   --prose-max: 45rem;
   --gutter: 1.125rem;
-  --nav-height: 4rem;
+  --nav-height: 5.75rem;
   --rail-width: 15.75rem;
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -102,6 +96,7 @@
 @media (min-width: 48rem) {
   :root {
     --gutter: 1.5rem;
+    --nav-height: 4rem;
   }
 }
 

@@ -28,7 +28,7 @@
 
 ## Typography
 
-- `--font-sans`: Pretendard Variable 자체 호스팅. 굵기는 본문·메타 300, 제목·라벨 400, `strong` 500만 쓴다. 굵은 헤드라인(700~800)은 쓰지 않는다.
+- `--font-sans`: Pretendard Variable 자체 호스팅. 한글 전체가 든 2MB 파일 대신 92조각으로 나눈 dynamic subset(`src/styles/pretendard.css`, `public/fonts/pretendard/`)을 써서 화면에 나온 글자의 조각만 받는다. 굵기는 본문·메타 300, 제목·라벨 400, `strong` 500만 쓴다. 굵은 헤드라인(700~800)은 쓰지 않는다.
 - `--font-mono`: 코드 전용. 내비·메타·날짜에 쓰던 모노 라벨은 없앴다(`.mono` 클래스 삭제).
 - 루트 16px 고정, `body` 0.9375rem(15px) / line-height 1.25rem. 산문(`.prose`)만 line-height 1.6.
 - 한글은 `word-break: keep-all`. 이게 없으면 "있었습니/다"처럼 어절 중간에서 끊긴다.
@@ -70,13 +70,13 @@
 | `--max-width` | 72rem | 목록 페이지 `.container` |
 | `--prose-max` | 45rem | 본문 폭 (15px 한글 약 47자/줄) |
 | `--rail-width` | 15.75rem | 목차·메타 레일, 목록 사이드바 |
-| `--nav-height` | 4rem | sticky 내비, sticky 레일 기준선 |
+| `--nav-height` | 5.75rem → 48rem 이상 4rem | sticky 내비, sticky 레일 기준선 |
 | `--gutter` | 1.125rem → 48rem 이상 1.5rem | 좌우 여백 |
 
 - `.container` 여백: 2rem / 6rem, 64rem 이상 3rem / 8rem
 - 카드 그리드(`.card-grid`): 1열 → 48rem 2열(행 간격 3.5rem) → 64rem 3열(5rem × 2rem)
 - 글 페이지: 64rem 이상에서 `[목차 15.75rem][본문 45rem][메타 15.75rem]` 3단 grid이고, 목차와 메타는 `top: 4rem` sticky.
-  모바일에서는 제목 → 커버 → 메타 → 본문 순서로 쌓인다. 메타를 DOM에 한 번만 두려고 grid area 대신 행·열 번호로 배치했다.
+  모바일에서는 제목 → 커버 → 메타 → 본문 순서로 쌓인다. 390×844에서 본문 첫 줄이 첫 화면에 보이도록 메타는 날짜·카테고리·태그 두 줄로 줄이고 AI Preview는 3줄에서 접는다(`더 보기`). 메타를 DOM에 한 번만 두려고 grid area 대신 행·열 번호로 배치했다.
 - 넘침 방지: grid 컬럼은 `minmax(0, …)`, `pre`·`table`은 자체 스크롤. 390px에서 10개 페이지 모두 가로 넘침 0을 확인했다.
 
 ## Motion
@@ -109,7 +109,8 @@ reveal은 `<head>`의 inline 스크립트가 `html[data-reveal]`을 붙였을 �
 - `FeaturedPost` — 홈 최상단 2단 대표 글 카드
 - `PostCard` — 카드 그리드 항목(카테고리·날짜 / 커버 22:15 / 제목 / 시리즈 / 설명)
 - `PostRow` / `ExternalRow` — `/posts` 피드의 표 형태 행. 위쪽 1px 선만 둔다. 본문에 첨부 이미지가 있는 글은 오른쪽에 썸네일(데스크톱 12rem 16:10, 모바일 6rem 정사각)을 붙인다
-- `PostLayout` — 3단 글 페이지, 코드 복사 버튼, 하단 공유 바(목록·링크 복사·공유·X·맨 위로)
+- `PostLayout` — 3단 글 페이지, 코드 복사 버튼, 하단 공유 바(목록·목차·링크 복사·공유·맨 위로)
+- `RelatedPosts` — 글 끝의 `이어서 읽기` 3편. 드문 태그를 공유할수록, 같은 카테고리일수록, 비슷한 시기에 쓴 글일수록 앞선다(`lib/related.ts`). 같은 시리즈 글은 빼고 시리즈 내비에 맡긴다
 - `NoteBlock` — surface 패널 메모. 터미널 프롬프트와 깜빡이는 커서는 없앴다
 - `Sidebar` — `/posts`·시리즈 목록 전용. 프로필, 메모, 태그(왼쪽 선 목록), 방문자, 아카이브
 - 공용 클래스(`global.css`): `.hero`, `.kicker`, `.section-title`, `.chip`, `.pill`(`-solid`, `-signal`, `[aria-pressed]`), `.icon-btn`, `.field`, `.card-grid`, `.prose`, `.beam-border`
@@ -118,6 +119,10 @@ reveal은 `<head>`의 inline 스크립트가 `html[data-reveal]`을 붙였을 �
 
 `Win-Dev Log` 제목과 한 줄 소개 → 최신 글 대표 카드 → `Latest posts` 3열 카드 6개 → `Notes` 티커. 최근 메모 6개가 스크롤바 없이 오른쪽에서 왼쪽으로 천천히 흐르고(초당 24px, 두 벌을 이어 붙여 끊김 없이 반복), 마우스를 올리거나 포커스가 들어가면 멈춘다. 마우스·터치로 좌우로 끌어 넘길 수 있고 놓으면 관성으로 미끄러진다. 트랙패드 가로 스와이프도 받는다. 6px 넘게 끌면 클릭으로 치지 않는다. 위치는 `requestAnimationFrame` 한 곳에서 관리한다. 양 끝은 마스크로 흐려지고(모바일 3rem, 데스크톱 8rem), 카드 본문은 6줄에서 아래로 흐려진다. 모션 줄이기 설정에서는 자동 흐름만 멈추고 드래그는 그대로 된다.
 외부 글은 홈에서 빠지고 `/posts` 피드에만 남는다. 카테고리·태그 페이지도 같은 카드 그리드를 쓴다.
+
+### 이미지
+
+`public/uploads` 원본은 그대로 두고, 빌드 때 480·960·1440px WebP를 `/media`에 만든다(`lib/media.mjs`, `pages/media/[file].ts`). 본문 이미지는 rehype 플러그인이, 커버와 썸네일은 `stillImage()`가 `srcset`과 크기를 붙인다. GIF는 움직이는 WebP로 바꾸되 더 커지면 원본을 쓴다. 썸네일은 첫 프레임만 쓴다. 홈 대표 글 이미지만 지연 로딩과 reveal에서 뺀다.
 
 ### 정보 구조 — nav는 계층, 나머지는 사이드바
 
@@ -141,7 +146,8 @@ nav에 카테고리·태그·About이 뒤섞여 있으면 "무엇이 글의 분�
 없다 (`PAGE_SIZE`를 함수 안에 둔 이유).
 
 - **헤더 nav** = Posts + 카테고리 6종, 간격을 두고 Series·Notes, 오른쪽에 검색·테마 전환(해/달)·GitHub 아이콘.
-  현재 위치는 `aria-current="page"`로 잉크 100%가 된다(나머지는 60%). 좁은 화면에서는 가로 스크롤
+  현재 위치는 `aria-current="page"`로 잉크 100%가 된다(나머지는 60%). 글이 0편인 카테고리는 숨긴다.
+  48rem 미만에서는 두 줄이다. 첫 줄에 로고와 검색·테마·GitHub가 고정되고, 둘째 줄의 메뉴만 가로로 스크롤된다
 - **사이드바** = 프로필, 최근 메모, 태그 위젯, 외부 글 아카이브 카운트. `/posts`와 시리즈 목록에만 붙는다
 - **푸터** = About / Tags / 외부 글 / Search + 외부 프로필. 사이드바가 없는 읽기 페이지에서도
   이 페이지들에 닿을 수 있어야 해서 넣었다 (nav에서 뺀 뒤 글 페이지가 막다른 길이 되는 걸 발견해
@@ -271,8 +277,8 @@ URL 형식이 `/ko/@win-dr/post/<slug>`임을 확인한 뒤 5개 전부 200 OK�
   **주의**: noindex 페이지를 사이트맵에 남기면 Search Console이 "Submitted URL marked noindex"로
   경고하므로, `astro.config.mjs`의 sitemap `filter`가 동일 기준으로 제외해 둘을 동기화한다
   (빈 카테고리 판별을 위해 config에서 `src/content/posts/`의 frontmatter를 직접 읽는다)
-- **OG 이미지**: `public/og-image.png` (1200×630). 링크 공유 시 클릭률에 영향이 커서 사이트 톤에
-  맞춘 정적 이미지를 만들어 넣었다
+- **OG 이미지**: 글마다 `/og/<slug>.jpg`(1200×630)를 빌드 때 만든다(`lib/shareImage.ts`, satori). 왼쪽에 카테고리와 제목,
+  오른쪽에 글의 첫 이미지나 태그 곡선을 둔다. 글이 아닌 페이지는 `public/og-image.png`를 쓴다
 - **외부 프로필 연결**: GitHub·YouTube·Instagram·이전 Tistory 블로그를 `SITE.links`에 모아
   푸터에 노출하고, 같은 목록을 `SAME_AS`로 재사용해 schema.org `sameAs`에 넣었다 — 검색엔진이
   흩어진 프로필을 같은 인물로 묶는 데 쓰는 신호다
@@ -291,7 +297,7 @@ URL 형식이 `/ko/@win-dr/post/<slug>`임을 확인한 뒤 5개 전부 200 OK�
 
 - 48rem(768px): 카드 그리드 2열, 내비·여백 확대, 목록 행에 날짜 열 생김
 - 64rem(1024px): 카드 그리드 3열, 대표 글 2단, 글 페이지 3단(목차·메타 레일), 사이드바 2단
-- 64rem 미만: 글 페이지 목차는 숨기고 메타는 본문 위 surface 패널로 들어간다
+- 64rem 미만: 글 페이지 목차는 하단 바의 목차 버튼으로 여는 popover가 되고 메타는 본문 위 두 줄로 들어간다
 - 모든 그리드는 `auto-fill`/`minmax` 또는 명시적 breakpoint 전환만 사용 — 고정 px 그리드로
   좁은 화면에서 가로 스크롤이 생기지 않도록 함
 

@@ -1,4 +1,5 @@
 ---
+import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import { categoryLabel } from '../lib/categories';
 import { seriesTitle, type SeriesKey } from '../lib/series';
@@ -7,6 +8,7 @@ import Cover from '../components/Cover.astro';
 import { longDate, isoDate } from '../lib/date';
 import { SITE } from '../lib/site';
 import Comments from '../components/Comments.astro';
+import RelatedPosts from '../components/RelatedPosts.astro';
 
 interface Props {
   title: string;
@@ -27,10 +29,25 @@ interface Props {
   series?: SeriesKey;
   /** Section headings from `render()`, used to build the table of contents. */
   headings?: { depth: number; slug: string; text: string }[];
+  /** Other posts to offer after this one. */
+  related?: CollectionEntry<'posts'>[];
 }
 
-const { title, description, pubDate, category, tags, aiPreview, sourcePath, slug, series, headings = [] } =
-  Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  category,
+  tags,
+  aiPreview,
+  sourcePath,
+  slug,
+  series,
+  headings = [],
+  related = [],
+} = Astro.props;
+
+const ogImage = `/og/${slug}.jpg`;
 
 // h2/h3 only — h4 and deeper are detail within a section, and a one-entry
 // table of contents is just noise.
@@ -48,7 +65,7 @@ const jsonLd = {
   author: { '@type': 'Person', name: SITE.author, url: SITE.url },
   publisher: { '@type': 'Person', name: SITE.author, url: SITE.url },
   mainEntityOfPage: { '@type': 'WebPage', '@id': new URL(Astro.url.pathname, SITE.url).href },
-  image: new URL(SITE.ogImage, SITE.url).href,
+  image: new URL(ogImage, SITE.url).href,
   articleSection: categoryLabel(category),
   keywords: tags.join(', '),
 };
@@ -60,11 +77,12 @@ const jsonLd = {
   publishedDate={pubDate}
   tags={tags}
   jsonLd={jsonLd}
+  ogImage={ogImage}
   article
 >
   <article class="post">
     {showToc && (
-      <nav class="toc" aria-label="목차" data-pagefind-ignore>
+      <nav class="toc" id="toc" popover aria-label="목차" data-pagefind-ignore>
         <p aria-hidden="true">On this page</p>
         <ol>
           {toc.map((heading) => (
@@ -90,8 +108,8 @@ const jsonLd = {
     </div>
 
     <dl class="meta" data-pagefind-ignore>
-      <dt>Author</dt>
-      <dd>LeeSeungYong</dd>
+      <dt class="author">Author</dt>
+      <dd class="author">LeeSeungYong</dd>
       <dt>Date</dt>
       <dd><time datetime={isoDate(pubDate)}>{longDate(pubDate)}</time></dd>
       <dt>Category</dt>
@@ -116,7 +134,15 @@ const jsonLd = {
       {aiPreview && (
         <aside class="ai-preview">
           <span class="ai-preview-tag"><span class="dot" aria-hidden="true"></span>AI Preview</span>
-          <p>{aiPreview}</p>
+          <p id="ai-preview-text">{aiPreview}</p>
+          <button
+            type="button"
+            class="ai-preview-more"
+            aria-expanded="false"
+            aria-controls="ai-preview-text"
+          >
+            더 보기
+          </button>
         </aside>
       )}
 
@@ -140,6 +166,8 @@ const jsonLd = {
         </div>
       </footer>
 
+      <RelatedPosts posts={related} />
+
       <Comments />
     </div>
 
@@ -148,6 +176,11 @@ const jsonLd = {
         <a class="icon-btn" href="/posts" aria-label="전체 글">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" /></svg>
         </a>
+        {showToc && (
+          <button type="button" class="icon-btn toc-button" popovertarget="toc" aria-label="목차">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h7.5M6 8h7.5M6 12h7.5M2.5 4h.01M2.5 8h.01M2.5 12h.01" /></svg>
+          </button>
+        )}
         <button type="button" class="icon-btn" id="copy-link" aria-label="링크 복사">
           <svg data-idle width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.1-2.1a3 3 0 0 0-4.2-4.2l-.8.8" /><path d="M9.5 6.5a3 3 0 0 0-4.2 0L3.2 8.6a3 3 0 0 0 4.2 4.2l.8-.8" /></svg>
           <svg data-done width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
@@ -272,6 +305,21 @@ const jsonLd = {
 
     for (const heading of headings) observer.observe(heading);
   }
+</script>
+
+<script>
+  const toc = document.getElementById('toc');
+  toc?.addEventListener('click', (event) => {
+    const isLink = event.target instanceof Element && event.target.closest('a');
+    if (isLink && toc.matches(':popover-open')) toc.hidePopover();
+  });
+
+  const previewMore = document.querySelector<HTMLButtonElement>('.ai-preview-more');
+  previewMore?.addEventListener('click', () => {
+    const expanded = previewMore.getAttribute('aria-expanded') === 'true';
+    previewMore.setAttribute('aria-expanded', String(!expanded));
+    previewMore.textContent = expanded ? '더 보기' : '접기';
+  });
 </script>
 
 <script>
@@ -415,16 +463,66 @@ const jsonLd = {
     min-width: 0;
   }
 
-  .toc {
-    display: none;
+  .toc:popover-open {
+    position: fixed;
+    inset: auto 1.125rem calc(5rem + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: 24rem;
+    max-height: 60vh;
+    margin: 0 auto;
+    padding: 1rem;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background-color: var(--bg);
+    box-shadow: var(--glass-shadow);
+    color: var(--text);
+  }
+
+  .toc p {
+    margin: 0 0 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc a {
+    display: block;
+    padding: 0.625rem 0 0.625rem 0.875rem;
+    border-left: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+    transition:
+      color 200ms ease-out,
+      border-color 200ms ease-out;
+  }
+
+  .toc li.sub a {
+    padding-left: 1.625rem;
+  }
+
+  .toc a:hover,
+  .toc a[aria-current] {
+    color: var(--text);
+  }
+
+  .toc a[aria-current] {
+    border-left-color: var(--text);
   }
 
   .post-header {
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
-    margin-bottom: 3rem;
-    padding: 0.75rem 0 1.75rem;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding: 0.5rem 0 1.25rem;
     border-bottom: 1px solid var(--border);
   }
 
@@ -453,16 +551,14 @@ const jsonLd = {
 
   .post-cover {
     aspect-ratio: 5 / 2;
-    margin-bottom: 3rem;
+    margin-bottom: 1rem;
   }
 
   .meta {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    gap: 0.5rem 1.5rem;
-    margin: 0 0 3rem;
-    padding: 1.25rem;
-    background: var(--surface);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0 0 1.25rem;
     font-size: 0.875rem;
     font-weight: 400;
     line-height: 1.25rem;
@@ -490,6 +586,7 @@ const jsonLd = {
   }
 
   .meta-tags {
+    flex-basis: 100%;
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 0.75rem;
@@ -528,6 +625,52 @@ const jsonLd = {
     margin: 0;
     color: var(--text-body);
     line-height: 1.6;
+  }
+
+  .ai-preview-more {
+    display: none;
+    margin: 0;
+    padding: 0.75rem 0 0;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  .ai-preview-more:hover {
+    color: var(--text);
+  }
+
+  @media (max-width: 63.99rem) {
+    .meta dt {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .meta .author {
+      display: none;
+    }
+
+    .ai-preview {
+      padding: 1rem;
+    }
+
+    :global(html[data-js]) .ai-preview-more {
+      display: block;
+    }
+
+    :global(html[data-js]) .ai-preview p:has(+ [aria-expanded='false']) {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
   }
 
   .content :global(.code-block) {
@@ -712,7 +855,13 @@ const jsonLd = {
 
   @media (min-width: 48rem) {
     .post-header {
-      padding-top: 1.5rem;
+      gap: 2.5rem;
+      margin-bottom: 3rem;
+      padding: 1.5rem 0 1.75rem;
+    }
+
+    .post-cover {
+      margin-bottom: 3rem;
     }
 
     h1 {
@@ -763,8 +912,13 @@ const jsonLd = {
       grid-row: 1 / -1;
       align-self: start;
       display: block;
+      width: auto;
+      height: auto;
       max-height: calc(100vh - var(--nav-height));
+      margin: 0;
       padding: 1.5rem 0 2.5rem 1.5rem;
+      border: 0;
+      background: none;
       overflow-y: auto;
       scrollbar-width: none;
       font-size: 0.875rem;
@@ -773,38 +927,15 @@ const jsonLd = {
     }
 
     .toc p {
-      margin: 0 0 0.5rem;
-      color: var(--text-muted);
       font-weight: 300;
     }
 
-    .toc ol {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
     .toc a {
-      display: block;
-      padding: 0.25rem 0 0.25rem 0.875rem;
-      border-left: 1px solid var(--border);
-      color: var(--text-muted);
-      transition:
-        color 200ms ease-out,
-        border-color 200ms ease-out;
+      padding-block: 0.25rem;
     }
 
-    .toc li.sub a {
-      padding-left: 1.625rem;
-    }
-
-    .toc a:hover,
-    .toc a[aria-current] {
-      color: var(--text);
-    }
-
-    .toc a[aria-current] {
-      border-left-color: var(--text);
+    .toc-button {
+      display: none;
     }
 
     .meta {
@@ -814,15 +945,18 @@ const jsonLd = {
       grid-row: 1 / -1;
       align-self: start;
       display: flex;
-      flex-direction: column;
+      flex-flow: column nowrap;
       gap: 0.5rem;
       margin: 0;
       padding: 1.5rem 2rem 2.5rem 1.5rem;
-      background: none;
     }
 
     .meta dd {
       margin-bottom: 1rem;
+    }
+
+    .meta-tags {
+      flex-basis: auto;
     }
   }
 
