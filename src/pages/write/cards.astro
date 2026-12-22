@@ -55,16 +55,10 @@ import '../../styles/admin.css';
           URL 슬러그 <span class="hint-inline">영문 소문자·숫자·하이픈, 파일 이름에도 쓰임. 올린 뒤에는 바꿀 수 없음</span>
           <input type="text" id="f-slug" placeholder="muse-collections" spellcheck="false" required />
         </label>
-        <div class="fields-row">
-          <label>
-            인스타그램 링크 <span class="hint-inline">선택</span>
-            <input type="url" id="f-instagram" placeholder="https://www.instagram.com/p/..." />
-          </label>
-          <label>
-            관련 글 슬러그 <span class="hint-inline">선택</span>
-            <input type="text" id="f-related" placeholder="agent-office-ai-agents-as-office-staff" spellcheck="false" />
-          </label>
-        </div>
+        <label>
+          관련 글 슬러그 <span class="hint-inline">선택</span>
+          <input type="text" id="f-related" placeholder="agent-office-ai-agents-as-office-staff" spellcheck="false" />
+        </label>
         <label>
           캡션
           <textarea id="f-caption" rows="6" placeholder="인스타그램에 쓴 캡션을 그대로 붙여 넣으세요"></textarea>
@@ -110,7 +104,6 @@ import '../../styles/admin.css';
     description: string;
     pubDate: string;
     topic: string;
-    instagram: string;
     relatedPost: string;
     draft: boolean;
     slides: { image: string; video?: string }[];
@@ -132,7 +125,6 @@ import '../../styles/admin.css';
   const dateInput = document.getElementById('f-date') as HTMLInputElement;
   const topicInput = document.getElementById('f-topic') as HTMLInputElement;
   const slugInput = document.getElementById('f-slug') as HTMLInputElement;
-  const instagramInput = document.getElementById('f-instagram') as HTMLInputElement;
   const relatedInput = document.getElementById('f-related') as HTMLInputElement;
   const captionInput = document.getElementById('f-caption') as HTMLTextAreaElement;
   const draftCheckbox = document.getElementById('f-draft') as HTMLInputElement;
@@ -199,7 +191,6 @@ import '../../styles/admin.css';
       description: unquote(fields.description ?? ''),
       pubDate: (fields.pubDate ?? '').trim(),
       topic: unquote(fields.topic ?? ''),
-      instagram: unquote(fields.instagram ?? ''),
       relatedPost: unquote(fields.relatedPost ?? ''),
       draft: (fields.draft ?? '').trim() === 'true',
       slides: deckSlides,
@@ -217,7 +208,7 @@ import '../../styles/admin.css';
     editingSlug = null;
     editingPubDate = null;
     editingFiles = [];
-    for (const input of [titleInput, descriptionInput, topicInput, slugInput, instagramInput, relatedInput]) input.value = '';
+    for (const input of [titleInput, descriptionInput, topicInput, slugInput, relatedInput]) input.value = '';
     captionInput.value = '';
     draftCheckbox.checked = false;
     dateInput.value = todayISO();
@@ -259,7 +250,6 @@ import '../../styles/admin.css';
       topicInput.value = deck.topic;
       slugInput.value = slug;
       slugInput.readOnly = true;
-      instagramInput.value = deck.instagram;
       relatedInput.value = deck.relatedPost;
       captionInput.value = deck.caption;
       draftCheckbox.checked = deck.draft;
@@ -523,7 +513,6 @@ import '../../styles/admin.css';
     const description = descriptionInput.value.trim();
     const topic = topicInput.value.trim();
     const slug = editingSlug ?? slugInput.value.trim().toLowerCase();
-    const instagram = instagramInput.value.trim();
     const related = relatedInput.value.trim();
     const caption = captionInput.value.trim();
 
@@ -533,10 +522,6 @@ import '../../styles/admin.css';
     }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       publishStatus.textContent = '슬러그는 영문 소문자·숫자·하이픈만 쓸 수 있습니다.';
-      return;
-    }
-    if (instagram && !/^https:\/\/\S+$/.test(instagram)) {
-      publishStatus.textContent = '인스타그램 링크는 https://로 시작해야 합니다.';
       return;
     }
     if (related && !/^[a-z0-9-]+$/.test(related)) {
@@ -605,7 +590,6 @@ import '../../styles/admin.css';
         `description: ${yamlString(description)}`,
         `pubDate: ${pubDate}`,
         `topic: ${yamlString(topic)}`,
-        ...(instagram ? [`instagram: ${yamlString(instagram)}`] : []),
         ...(related ? [`relatedPost: ${related}`] : []),
         ...(draftCheckbox.checked ? ['draft: true'] : []),
         'slides:',

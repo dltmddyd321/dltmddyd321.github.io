@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CardCarousel from '../../components/CardCarousel.astro';
 import Comments from '../../components/Comments.astro';
 import { displayDate } from '../../lib/date';
-import { SITE } from '../../lib/site';
+import { INSTAGRAM_URL, SITE } from '../../lib/site';
 
 export async function getStaticPaths() {
   const decks = await getCollection('cards', ({ data }) => !data.draft);
@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { deck } = Astro.props;
-const { title, description, pubDate, topic, instagram, relatedPost, slides } = deck.data;
+const { title, description, pubDate, topic, relatedPost, slides } = deck.data;
 
 const related = relatedPost ? await getEntry('posts', relatedPost) : undefined;
 
@@ -37,9 +37,7 @@ const isUrl = (line: string) => /^https?:\/\/\S+$/.test(line.trim());
       <button type="button" class="pill note-share" data-share-path={`/cards/${deck.id}`} data-share-title={title}>
         공유
       </button>
-      {instagram && (
-        <a class="pill" href={instagram} target="_blank" rel="noopener">인스타그램에서 보기</a>
-      )}
+      <a class="pill" href={INSTAGRAM_URL} target="_blank" rel="noopener">인스타그램</a>
       {related && <a class="pill" href={`/posts/${related.id}`}>관련 글: {related.data.title}</a>}
       <a class="pill" id="edit-link" href={`/write/cards?edit=${deck.id}`} hidden>수정</a>
     </div>

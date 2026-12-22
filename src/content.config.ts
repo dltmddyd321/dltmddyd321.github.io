@@ -66,7 +66,6 @@ const cards = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     topic: z.string(),
-    instagram: z.string().url().optional(),
     relatedPost: z.string().optional(),
     draft: z.boolean().default(false),
     slides: z

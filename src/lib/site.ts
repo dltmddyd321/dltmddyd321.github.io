@@ -1,3 +1,5 @@
+export const INSTAGRAM_URL = 'https://www.instagram.com/wi.life_7/';
+
 export const SITE = {
   url: 'https://dltmddyd321.github.io',
   /**
@@ -16,7 +18,7 @@ export const SITE = {
   links: [
     { label: 'github', url: 'https://github.com/dltmddyd321' },
     { label: 'youtube', url: 'https://www.youtube.com/@seungyong2477' },
-    { label: 'instagram', url: 'https://www.instagram.com/wi.life_7/' },
+    { label: 'instagram', url: INSTAGRAM_URL },
     { label: 'linkedin', url: 'https://www.linkedin.com/in/seungyong-lee-b507ba218/' },
   ],
   /** Rendered in the footer as a mailto link. Kept out of `links`/`sameAs` —
