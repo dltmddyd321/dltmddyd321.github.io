@@ -22,6 +22,16 @@ import '../../styles/admin.css';
         <a class="linklike" href="/cards" target="_blank" rel="noopener">카드뉴스 목록 ↗</a>
       </div>
 
+      <div class="deck-select-row">
+        <label>
+          카드뉴스 선택
+          <select id="deck-select">
+            <option value="">— 새 카드뉴스 —</option>
+          </select>
+        </label>
+        <span class="muted" id="load-status"></span>
+      </div>
+
       <div class="fields">
         <label>
           제목
@@ -42,7 +52,7 @@ import '../../styles/admin.css';
           </label>
         </div>
         <label>
-          URL 슬러그 <span class="hint-inline">영문 소문자·숫자·하이픈, 파일 이름에도 쓰임</span>
+          URL 슬러그 <span class="hint-inline">영문 소문자·숫자·하이픈, 파일 이름에도 쓰임. 올린 뒤에는 바꿀 수 없음</span>
           <input type="text" id="f-slug" placeholder="muse-collections" spellcheck="false" required />
         </label>
         <div class="fields-row">
@@ -70,11 +80,12 @@ import '../../styles/admin.css';
         <button type="button" class="pill" id="add-files">사진·mp4 추가</button>
         <input type="file" id="file-input" accept="image/*,video/mp4" multiple hidden />
       </div>
-      <p class="hint-inline">파일 이름 순서로 추가됩니다. mp4는 첫 장면을 대표 이미지로 만들어 함께 올립니다.</p>
+      <p class="hint-inline">파일 이름 순서로 뒤에 추가됩니다. mp4는 첫 장면을 대표 이미지로 만들어 함께 올립니다.</p>
       <ol class="slide-list" id="slide-list"></ol>
 
       <div class="publish-row">
         <button type="button" id="publish" class="primary">올리기</button>
+        <button type="button" id="delete-deck" class="pill" hidden>카드뉴스 삭제</button>
         <p class="status muted" id="publish-status"></p>
       </div>
     </section>
@@ -87,16 +98,35 @@ import '../../styles/admin.css';
 
   const VIDEO_WARN_BYTES = 20 * 1024 * 1024;
   const VIDEO_MAX_BYTES = 90 * 1024 * 1024;
+  const DECK_DIR = 'src/content/cards';
+  const RAW_ROOT = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
 
-  interface Slide {
-    file: File;
-    isVideo: boolean;
-    preview: string;
+  type Slide =
+    | { source: 'repo'; image: string; video?: string }
+    | { source: 'upload'; file: File; isVideo: boolean; preview: string };
+
+  interface Deck {
+    title: string;
+    description: string;
+    pubDate: string;
+    topic: string;
+    instagram: string;
+    relatedPost: string;
+    draft: boolean;
+    slides: { image: string; video?: string }[];
+    caption: string;
+  }
+
+  interface TreeChange {
+    path: string;
+    blob: Blob | null;
   }
 
   const gate = document.getElementById('gate') as HTMLElement;
   const editor = document.getElementById('editor') as HTMLElement;
   const whoami = document.getElementById('whoami') as HTMLElement;
+  const deckSelect = document.getElementById('deck-select') as HTMLSelectElement;
+  const loadStatus = document.getElementById('load-status') as HTMLElement;
   const titleInput = document.getElementById('f-title') as HTMLInputElement;
   const descriptionInput = document.getElementById('f-description') as HTMLInputElement;
   const dateInput = document.getElementById('f-date') as HTMLInputElement;
@@ -111,26 +141,177 @@ import '../../styles/admin.css';
   const slideList = document.getElementById('slide-list') as HTMLOListElement;
   const slideCount = document.getElementById('slide-count') as HTMLElement;
   const publishBtn = document.getElementById('publish') as HTMLButtonElement;
+  const deleteBtn = document.getElementById('delete-deck') as HTMLButtonElement;
   const publishStatus = document.getElementById('publish-status') as HTMLElement;
 
   let slides: Slide[] = [];
-  dateInput.value = todayISO();
+  let editingSlug: string | null = null;
+  let editingPubDate: string | null = null;
+  let editingFiles: string[] = [];
+
+  function token(): string | null {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  async function github<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const stored = token();
+    if (!stored) throw new Error('http-401');
+    const res = await fetch(`${API_ROOT}/repos/${OWNER}/${REPO}/${path}`, {
+      ...init,
+      headers: { ...ghHeaders(stored), 'Content-Type': 'application/json' },
+    });
+    if (!res.ok) throw new Error(`http-${res.status}`);
+    return (await res.json()) as T;
+  }
+
+  function base64ToUtf8(b64: string): string {
+    const bytes = Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  function unquote(raw: string): string {
+    const value = raw.trim();
+    if (value.startsWith('"') && value.endsWith('"')) {
+      return value.slice(1, -1).replace(/\\(["\\])/g, '$1');
+    }
+    if (value.startsWith("'") && value.endsWith("'")) return value.slice(1, -1).replace(/''/g, "'");
+    return value;
+  }
+
+  function parseDeck(content: string): Deck {
+    const match = content.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+    if (!match) throw new Error('invalid-frontmatter');
+    const [, frontmatter, body] = match;
+    const fields: Record<string, string> = {};
+    const deckSlides: { image: string; video?: string }[] = [];
+    for (const line of frontmatter.split('\n')) {
+      const slide = line.match(/^\s+-\s*\{\s*image:\s*([^,}\s]+)\s*(?:,\s*video:\s*([^,}\s]+)\s*)?\}/);
+      if (slide) {
+        deckSlides.push(slide[2] ? { image: unquote(slide[1]), video: unquote(slide[2]) } : { image: unquote(slide[1]) });
+        continue;
+      }
+      const field = line.match(/^(\w+):\s*(.*)$/);
+      if (field) fields[field[1]] = field[2];
+    }
+    if (deckSlides.length === 0) throw new Error('unsupported-slides');
+    return {
+      title: unquote(fields.title ?? ''),
+      description: unquote(fields.description ?? ''),
+      pubDate: (fields.pubDate ?? '').trim(),
+      topic: unquote(fields.topic ?? ''),
+      instagram: unquote(fields.instagram ?? ''),
+      relatedPost: unquote(fields.relatedPost ?? ''),
+      draft: (fields.draft ?? '').trim() === 'true',
+      slides: deckSlides,
+      caption: body.trim(),
+    };
+  }
+
+  function releasePreviews(list: Slide[]) {
+    for (const slide of list) if (slide.source === 'upload') URL.revokeObjectURL(slide.preview);
+  }
+
+  function resetForm() {
+    releasePreviews(slides);
+    slides = [];
+    editingSlug = null;
+    editingPubDate = null;
+    editingFiles = [];
+    for (const input of [titleInput, descriptionInput, topicInput, slugInput, instagramInput, relatedInput]) input.value = '';
+    captionInput.value = '';
+    draftCheckbox.checked = false;
+    dateInput.value = todayISO();
+    slugInput.readOnly = false;
+    publishBtn.textContent = '올리기';
+    deleteBtn.hidden = true;
+    loadStatus.textContent = '';
+    renderSlides();
+  }
+
+  async function loadDeckList(selected = '') {
+    try {
+      const files = await github<{ name: string }[]>(`contents/${DECK_DIR}?ref=${BRANCH}`);
+      const slugs = files.filter((file) => file.name.endsWith('.md')).map((file) => file.name.replace(/\.md$/, '')).sort();
+      deckSelect.replaceChildren(
+        new Option('— 새 카드뉴스 —', ''),
+        ...slugs.map((slug) => new Option(slug, slug)),
+      );
+      deckSelect.value = slugs.includes(selected) ? selected : '';
+    } catch {
+      loadStatus.textContent = '카드뉴스 목록을 불러오지 못했습니다.';
+    }
+  }
+
+  async function loadDeck(slug: string) {
+    resetForm();
+    deckSelect.value = slug;
+    loadStatus.textContent = '불러오는 중…';
+    try {
+      const file = await github<{ content: string }>(`contents/${DECK_DIR}/${slug}.md?ref=${BRANCH}`);
+      const deck = parseDeck(base64ToUtf8(file.content));
+      const folder = await github<{ name: string }[]>(`contents/public/cards/${slug}?ref=${BRANCH}`).catch(() => []);
+      editingSlug = slug;
+      editingPubDate = deck.pubDate;
+      editingFiles = folder.map((entry) => entry.name);
+      titleInput.value = deck.title;
+      descriptionInput.value = deck.description;
+      dateInput.value = deck.pubDate.slice(0, 10) || todayISO();
+      topicInput.value = deck.topic;
+      slugInput.value = slug;
+      slugInput.readOnly = true;
+      instagramInput.value = deck.instagram;
+      relatedInput.value = deck.relatedPost;
+      captionInput.value = deck.caption;
+      draftCheckbox.checked = deck.draft;
+      slides = deck.slides.map((slide) => ({ source: 'repo', ...slide }));
+      publishBtn.textContent = '수정 저장';
+      deleteBtn.hidden = false;
+      loadStatus.textContent = '';
+      renderSlides();
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : '';
+      loadStatus.textContent =
+        reason === 'unsupported-slides'
+          ? '슬라이드 목록 형식을 읽지 못했습니다. 저장소에서 직접 고쳐 주세요.'
+          : '불러오지 못했습니다.';
+      editingSlug = null;
+    }
+  }
 
   async function start() {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token) {
+    const stored = token();
+    if (!stored) {
       gate.hidden = false;
       return;
     }
     try {
-      const login = await validateToken(token);
+      const login = await validateToken(stored);
       whoami.textContent = `@${login}로 로그인됨`;
       editor.hidden = false;
     } catch {
       gate.hidden = false;
+      return;
     }
+    dateInput.value = todayISO();
+    const editSlug = new URLSearchParams(location.search).get('edit') ?? '';
+    await loadDeckList(editSlug);
+    if (editSlug) await loadDeck(editSlug);
   }
   start();
+
+  deckSelect.addEventListener('change', () => {
+    if (deckSelect.value) loadDeck(deckSelect.value);
+    else resetForm();
+  });
+
+  function previewUrl(slide: Slide): string {
+    if (slide.source === 'upload') return slide.preview;
+    return `${RAW_ROOT}/public/cards/${editingSlug}/${slide.video ?? slide.image}`;
+  }
+
+  function isVideoSlide(slide: Slide): boolean {
+    return slide.source === 'upload' ? slide.isVideo : Boolean(slide.video);
+  }
 
   function renderSlides() {
     slideCount.textContent = `${slides.length}장`;
@@ -139,21 +320,27 @@ import '../../styles/admin.css';
         const item = document.createElement('li');
         item.className = 'slide-item';
 
-        const media = slide.isVideo ? document.createElement('video') : document.createElement('img');
-        media.src = slide.preview;
+        const isVideo = isVideoSlide(slide);
+        const media = isVideo ? document.createElement('video') : document.createElement('img');
+        media.src = previewUrl(slide);
         media.className = 'slide-thumb';
         if (media instanceof HTMLVideoElement) {
           media.muted = true;
           media.preload = 'metadata';
+          if (slide.source === 'repo') media.poster = `${RAW_ROOT}/public/cards/${editingSlug}/${slide.image}`;
         } else {
           media.alt = '';
         }
 
         const meta = document.createElement('span');
         meta.className = 'slide-meta';
-        const sizeMb = (slide.file.size / 1024 / 1024).toFixed(1);
-        meta.textContent = `${index + 1}. ${slide.isVideo ? '영상' : '사진'} · ${sizeMb}MB`;
-        if (slide.isVideo && slide.file.size > VIDEO_WARN_BYTES) meta.classList.add('is-heavy');
+        const kind = isVideo ? '영상' : '사진';
+        if (slide.source === 'upload') {
+          meta.textContent = `${index + 1}. ${kind} · ${(slide.file.size / 1024 / 1024).toFixed(1)}MB · 새로 추가`;
+          if (isVideo && slide.file.size > VIDEO_WARN_BYTES) meta.classList.add('is-heavy');
+        } else {
+          meta.textContent = `${index + 1}. ${kind} · ${slide.video ?? slide.image}`;
+        }
 
         const controls = document.createElement('span');
         controls.className = 'slide-controls';
@@ -188,7 +375,7 @@ import '../../styles/admin.css';
   }
 
   function remove(index: number) {
-    URL.revokeObjectURL(slides[index].preview);
+    releasePreviews([slides[index]]);
     slides = slides.filter((_, slideIndex) => slideIndex !== index);
     renderSlides();
   }
@@ -203,7 +390,8 @@ import '../../styles/admin.css';
     const accepted = picked.filter((file) => !tooBig.includes(file));
     slides = [
       ...slides,
-      ...accepted.map((file) => ({
+      ...accepted.map((file): Slide => ({
+        source: 'upload',
         file,
         isVideo: file.type.startsWith('video/'),
         preview: URL.createObjectURL(file),
@@ -249,40 +437,48 @@ import '../../styles/admin.css';
     return file.type === 'image/png' ? 'png' : 'jpg';
   }
 
-  async function github<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
-    const res = await fetch(`${API_ROOT}/repos/${OWNER}/${REPO}/${path}`, {
-      ...init,
-      headers: { ...ghHeaders(token), 'Content-Type': 'application/json' },
-    });
-    if (!res.ok) throw new Error(`http-${res.status}`);
-    return (await res.json()) as T;
+  function nextFreeBase(slug: string, taken: Set<string>): () => string {
+    let number = 1;
+    return () => {
+      while (taken.has(`${slug}-${String(number).padStart(2, '0')}`)) number += 1;
+      const base = `${slug}-${String(number).padStart(2, '0')}`;
+      taken.add(base);
+      return base;
+    };
   }
 
-  async function commitFiles(token: string, files: { path: string; blob: Blob }[], message: string) {
-    const tree: { path: string; mode: '100644'; type: 'blob'; sha: string }[] = [];
-    for (const [index, file] of files.entries()) {
-      publishStatus.textContent = `파일 올리는 중 ${index + 1}/${files.length}…`;
-      const blob = await github<{ sha: string }>(token, 'git/blobs', {
+  async function commitChanges(changes: TreeChange[], message: string) {
+    const tree: { path: string; mode: '100644'; type: 'blob'; sha: string | null }[] = [];
+    const uploads = changes.filter((change) => change.blob);
+    let uploaded = 0;
+    for (const change of changes) {
+      if (!change.blob) {
+        tree.push({ path: change.path, mode: '100644', type: 'blob', sha: null });
+        continue;
+      }
+      uploaded += 1;
+      publishStatus.textContent = `파일 올리는 중 ${uploaded}/${uploads.length}…`;
+      const blob = await github<{ sha: string }>('git/blobs', {
         method: 'POST',
-        body: JSON.stringify({ content: await fileToBase64(file.blob), encoding: 'base64' }),
+        body: JSON.stringify({ content: await fileToBase64(change.blob), encoding: 'base64' }),
       });
-      tree.push({ path: file.path, mode: '100644', type: 'blob', sha: blob.sha });
+      tree.push({ path: change.path, mode: '100644', type: 'blob', sha: blob.sha });
     }
 
     publishStatus.textContent = '커밋 만드는 중…';
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      const ref = await github<{ object: { sha: string } }>(token, `git/ref/heads/${BRANCH}`);
-      const head = await github<{ tree: { sha: string } }>(token, `git/commits/${ref.object.sha}`);
-      const newTree = await github<{ sha: string }>(token, 'git/trees', {
+      const ref = await github<{ object: { sha: string } }>(`git/ref/heads/${BRANCH}`);
+      const head = await github<{ tree: { sha: string } }>(`git/commits/${ref.object.sha}`);
+      const newTree = await github<{ sha: string }>('git/trees', {
         method: 'POST',
         body: JSON.stringify({ base_tree: head.tree.sha, tree }),
       });
-      const commit = await github<{ sha: string }>(token, 'git/commits', {
+      const commit = await github<{ sha: string }>('git/commits', {
         method: 'POST',
         body: JSON.stringify({ message, tree: newTree.sha, parents: [ref.object.sha] }),
       });
       try {
-        await github(token, `git/refs/heads/${BRANCH}`, {
+        await github(`git/refs/heads/${BRANCH}`, {
           method: 'PATCH',
           body: JSON.stringify({ sha: commit.sha }),
         });
@@ -294,9 +490,30 @@ import '../../styles/admin.css';
     throw new Error('ref-conflict');
   }
 
+  function failureMessage(err: unknown, action: string): string {
+    const reason = err instanceof Error ? err.message : 'unknown';
+    if (reason === 'http-401') return '토큰이 만료되었습니다. /write에서 다시 로그인해 주세요.';
+    if (reason === 'ref-conflict') return '다른 커밋과 겹쳤습니다. 잠시 후 다시 시도해 주세요.';
+    if (reason === 'video-decode' || reason === 'poster-encode') {
+      return '영상의 첫 장면을 읽지 못했습니다. 다른 브라우저에서 시도해 주세요.';
+    }
+    return `${action} 실패 (${reason}).`;
+  }
+
+  function showDone(text: string, href: string | null) {
+    publishStatus.textContent = '';
+    if (!href) {
+      publishStatus.textContent = text;
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = text;
+    publishStatus.append(link);
+  }
+
   publishBtn.addEventListener('click', async () => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token) {
+    if (!token()) {
       gate.hidden = false;
       editor.hidden = true;
       return;
@@ -305,7 +522,7 @@ import '../../styles/admin.css';
     const title = titleInput.value.trim();
     const description = descriptionInput.value.trim();
     const topic = topicInput.value.trim();
-    const slug = slugInput.value.trim().toLowerCase();
+    const slug = editingSlug ?? slugInput.value.trim().toLowerCase();
     const instagram = instagramInput.value.trim();
     const related = relatedInput.value.trim();
     const caption = captionInput.value.trim();
@@ -327,42 +544,66 @@ import '../../styles/admin.css';
       return;
     }
     if (slides.length === 0) {
-      publishStatus.textContent = '슬라이드를 한 장 이상 추가해 주세요.';
+      publishStatus.textContent = '슬라이드를 한 장 이상 남겨 주세요.';
       return;
     }
 
+    const isEdit = editingSlug !== null;
     publishBtn.disabled = true;
     try {
-      const exists = await fetch(`${API_ROOT}/repos/${OWNER}/${REPO}/contents/src/content/cards/${slug}.md`, {
-        headers: ghHeaders(token),
-      });
-      if (exists.ok) {
-        publishStatus.textContent = `이미 같은 슬러그(${slug})의 카드뉴스가 있습니다.`;
-        return;
+      if (!isEdit) {
+        const exists = await github(`contents/${DECK_DIR}/${slug}.md?ref=${BRANCH}`).then(
+          () => true,
+          (err: unknown) => {
+            if (err instanceof Error && err.message === 'http-404') return false;
+            throw err;
+          },
+        );
+        if (exists) {
+          publishStatus.textContent = `이미 같은 슬러그(${slug})의 카드뉴스가 있습니다.`;
+          return;
+        }
       }
 
-      const files: { path: string; blob: Blob }[] = [];
+      const taken = new Set(editingFiles.map((name) => name.replace(/\.[^.]+$/, '')));
+      const freeBase = nextFreeBase(slug, taken);
+      const changes: TreeChange[] = [];
       const slideLines: string[] = [];
       for (const [index, slide] of slides.entries()) {
-        const name = `${slug}-${String(index + 1).padStart(2, '0')}`;
+        if (slide.source === 'repo') {
+          slideLines.push(slide.video ? `  - { image: ${slide.image}, video: ${slide.video} }` : `  - { image: ${slide.image} }`);
+          continue;
+        }
+        const base = freeBase();
         if (slide.isVideo) {
           publishStatus.textContent = `영상 대표 이미지 만드는 중 ${index + 1}/${slides.length}…`;
           const poster = await firstFrame(slide.file);
-          files.push({ path: `public/cards/${slug}/${name}.jpg`, blob: poster });
-          files.push({ path: `public/cards/${slug}/${name}.mp4`, blob: slide.file });
-          slideLines.push(`  - { image: ${name}.jpg, video: ${name}.mp4 }`);
+          changes.push({ path: `public/cards/${slug}/${base}.jpg`, blob: poster });
+          changes.push({ path: `public/cards/${slug}/${base}.mp4`, blob: slide.file });
+          slideLines.push(`  - { image: ${base}.jpg, video: ${base}.mp4 }`);
         } else {
-          const fileName = `${name}.${imageExtension(slide.file)}`;
-          files.push({ path: `public/cards/${slug}/${fileName}`, blob: slide.file });
+          const fileName = `${base}.${imageExtension(slide.file)}`;
+          changes.push({ path: `public/cards/${slug}/${fileName}`, blob: slide.file });
           slideLines.push(`  - { image: ${fileName} }`);
         }
       }
 
+      const kept = new Set(
+        slides.flatMap((slide) => (slide.source === 'repo' ? [slide.image, ...(slide.video ? [slide.video] : [])] : [])),
+      );
+      for (const name of editingFiles) {
+        if (!kept.has(name)) changes.push({ path: `public/cards/${slug}/${name}`, blob: null });
+      }
+
+      const pubDate =
+        editingPubDate && editingPubDate.slice(0, 10) === dateInput.value
+          ? editingPubDate
+          : stampedPubDate(dateInput.value);
       const frontmatter = [
         '---',
         `title: ${yamlString(title)}`,
         `description: ${yamlString(description)}`,
-        `pubDate: ${stampedPubDate(dateInput.value)}`,
+        `pubDate: ${pubDate}`,
         `topic: ${yamlString(topic)}`,
         ...(instagram ? [`instagram: ${yamlString(instagram)}`] : []),
         ...(related ? [`relatedPost: ${related}`] : []),
@@ -371,32 +612,48 @@ import '../../styles/admin.css';
         ...slideLines,
         '---',
       ];
-      const markdown = `${frontmatter.join('\n')}\n\n${caption}\n`;
-      files.push({
-        path: `src/content/cards/${slug}.md`,
-        blob: new Blob([markdown], { type: 'text/markdown' }),
+      changes.push({
+        path: `${DECK_DIR}/${slug}.md`,
+        blob: new Blob([`${frontmatter.join('\n')}\n\n${caption}\n`], { type: 'text/markdown' }),
       });
 
-      await commitFiles(token, files, `feat: add card deck "${title}"`);
-      publishStatus.textContent = '';
-      const done = document.createElement('a');
-      done.href = `/cards/${slug}`;
-      done.textContent = `올렸습니다. 배포가 끝나면(1~2분) /cards/${slug}에서 보입니다.`;
-      publishStatus.append(done);
-      slides.forEach((slide) => URL.revokeObjectURL(slide.preview));
-      slides = [];
-      renderSlides();
+      await commitChanges(
+        changes,
+        isEdit ? `fix: update card deck "${title}"` : `feat: add card deck "${title}"`,
+      );
+      await loadDeckList();
+      resetForm();
+      showDone(
+        `${isEdit ? '수정했습니다' : '올렸습니다'}. 배포가 끝나면(1~2분) /cards/${slug}에 반영됩니다.`,
+        `/cards/${slug}`,
+      );
     } catch (err) {
-      const reason = err instanceof Error ? err.message : 'unknown';
-      publishStatus.textContent =
-        reason === 'http-401'
-          ? '토큰이 만료되었습니다. /write에서 다시 로그인해 주세요.'
-          : reason === 'ref-conflict'
-            ? '다른 커밋과 겹쳤습니다. 잠시 후 다시 올려 주세요.'
-            : reason === 'video-decode' || reason === 'poster-encode'
-              ? '영상의 첫 장면을 읽지 못했습니다. 다른 브라우저에서 시도해 주세요.'
-              : `올리기 실패 (${reason}).`;
+      publishStatus.textContent = failureMessage(err, isEdit ? '수정' : '올리기');
     } finally {
+      publishBtn.disabled = false;
+    }
+  });
+
+  deleteBtn.addEventListener('click', async () => {
+    const slug = editingSlug;
+    if (!slug) return;
+    if (!confirm(`정말 "${titleInput.value || slug}" 카드뉴스를 삭제하시겠습니까? 사진과 영상까지 모두 지워지고 되돌릴 수 없습니다.`)) return;
+
+    deleteBtn.disabled = true;
+    publishBtn.disabled = true;
+    try {
+      const changes: TreeChange[] = [
+        { path: `${DECK_DIR}/${slug}.md`, blob: null },
+        ...editingFiles.map((name) => ({ path: `public/cards/${slug}/${name}`, blob: null })),
+      ];
+      await commitChanges(changes, `fix: delete card deck "${titleInput.value || slug}"`);
+      await loadDeckList();
+      resetForm();
+      showDone('삭제했습니다. 배포가 끝나면 목록에서 사라집니다.', null);
+    } catch (err) {
+      publishStatus.textContent = failureMessage(err, '삭제');
+    } finally {
+      deleteBtn.disabled = false;
       publishBtn.disabled = false;
     }
   });
@@ -405,6 +662,19 @@ import '../../styles/admin.css';
 <style>
   .kicker a {
     color: inherit;
+  }
+
+  .deck-select-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .deck-select-row label {
+    flex: 1;
   }
 
   .slides-head {
@@ -445,6 +715,7 @@ import '../../styles/admin.css';
   .slide-list :global(.slide-meta) {
     font-size: 0.75rem;
     color: var(--text-muted);
+    overflow-wrap: anywhere;
   }
 
   .slide-list :global(.slide-meta.is-heavy) {
@@ -454,5 +725,9 @@ import '../../styles/admin.css';
   .slide-list :global(.slide-controls) {
     display: flex;
     gap: 4px;
+  }
+
+  #delete-deck:hover {
+    color: var(--danger);
   }
 </style>

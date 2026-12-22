@@ -41,6 +41,7 @@ const isUrl = (line: string) => /^https?:\/\/\S+$/.test(line.trim());
         <a class="pill" href={instagram} target="_blank" rel="noopener">인스타그램에서 보기</a>
       )}
       {related && <a class="pill" href={`/posts/${related.id}`}>관련 글: {related.data.title}</a>}
+      <a class="pill" id="edit-link" href={`/write/cards?edit=${deck.id}`} hidden>수정</a>
     </div>
 
     <section class="caption">
@@ -63,7 +64,9 @@ const isUrl = (line: string) => /^https?:\/\/\S+$/.test(line.trim());
 
 <script>
   import { initNoteShare } from '../../lib/noteShare';
+  import { TOKEN_KEY } from '../../lib/adminAuth';
   initNoteShare();
+  if (localStorage.getItem(TOKEN_KEY)) document.getElementById('edit-link')?.removeAttribute('hidden');
 </script>
 
 <style>
