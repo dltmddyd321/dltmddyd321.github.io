@@ -555,7 +555,7 @@ a.chip:hover {
   background-color: var(--surface);
 }
 
-.prose table {
+:is(.prose, .note-content) table {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -565,20 +565,20 @@ a.chip:hover {
   line-height: 1.25rem;
 }
 
-.prose th,
-.prose td {
+:is(.prose, .note-content) th,
+:is(.prose, .note-content) td {
   padding: 0.5rem 1.5rem 0.5rem 0;
   text-align: left;
   vertical-align: top;
 }
 
-.prose th {
+:is(.prose, .note-content) th {
   color: var(--text-muted);
   font-weight: 300;
   white-space: nowrap;
 }
 
-.prose td {
+:is(.prose, .note-content) td {
   border-top: 1px solid var(--border);
 }
 

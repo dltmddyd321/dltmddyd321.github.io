@@ -130,6 +130,11 @@ const stamp = pubDate.toISOString().slice(0, 16).replace('T', ' ');
     background: var(--bg);
   }
 
+  .note-content :global(table) {
+    margin: 0.75em 0;
+    overflow-wrap: break-word;
+  }
+
   .note-content :global(ul),
   .note-content :global(ol) {
     margin: 0.5em 0;
